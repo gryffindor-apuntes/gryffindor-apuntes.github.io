@@ -8,22 +8,29 @@ Es una web estática: no hay que instalar ni compilar nada. Para verla en el ord
 
 ## Añadir una lección
 
-Las lecciones están en `js/contenido-1.js`, `js/contenido-2.js` y `js/contenido-3.js`. Copia una y cambia el texto:
+Hay un archivo por asignatura en `js/contenido/`: `pociones.js`, `herbologia.js`… Copia una lección y cambia el texto:
 
 ```js
 leccion('pociones', {
   n:4, titulo:'Título de la lección',
   cierre:'frascos',                      // dibujo para rellenar la última hoja
+  adornos:['vela'],                      // opcional: dibujos para las hojas que queden muy vacías
   temas:[
     { t:'Título del apartado', h:`
       <p>Texto con una <strong>palabra importante</strong> y otra <mark>marcada</mark>.</p>
       <ul><li>Un punto.</li><li>Otro punto.</li></ul>
       <div class="lado"><p>Texto con un dibujo al lado.</p>${dib('frascos', 120, 'Tres frascos')}</div>` },
-    { t:'Para recordar', mano:true, h:`<ul><li>Esto sale escrito a mano.</li></ul>` }
+    { t:'Un tema que no se ha dado en clase', mas:true, h:`<p>Sale con el sello «Ampliación».</p>` },
+    { t:'Para recordar', mano:true, h:`<ul><li>Esto sale escrito a mano.</li></ul>` },
+    { t:'Repaso', h:repaso([
+      ['¿Pregunta?', 'Respuesta, que sale tapada hasta que se toca.']
+    ]) }
   ] });
 ```
 
-El índice, los números de página, el buscador y el reparto en hojas se hacen solos.
+El índice, los números de página, el buscador y el reparto en hojas se hacen solos. La lista de hechizos del final está en `js/contenido/hechizos.js`.
+
+Si cambias un archivo de `js/` o `css/`, sube el número `?v=` de su línea en `index.html`. Así los navegadores no se quedan con la versión anterior.
 
 | Pieza | Para qué sirve |
 | --- | --- |
@@ -35,12 +42,15 @@ El índice, los números de página, el buscador y el reparto en hojas se hacen 
 | `<p class="ojo">` | Frase destacada en amarillo |
 | `<div class="ficha">` | Recuadro |
 | `menor:true` en un apartado | Título subrayado, sin cinta |
+| `mas:true` en un apartado | Sello «Ampliación»: no se ha dado en clase |
+| `repaso([['pregunta', 'respuesta'], …])` | Preguntas con la respuesta tapada |
 
 Un dibujo nuevo va en `img/dib/` como `.webp` con fondo transparente, y su ancho y alto se apuntan en `js/medidas.js`.
 
 ## Créditos
 
-- Idea y datos extra: [Libro de clases de Hogwarts](https://spoty1274-commits.github.io/libro-hogwarts/).
+- Idea y parte de los datos: [Libro de clases de Hogwarts](https://spoty1274-commits.github.io/libro-hogwarts/).
+- Los temas con el sello «Ampliación» salen de los libros de Harry Potter y de la ciencia y la historia muggles.
 - Tipografías: Fondamento y Caveat, con licencia SIL Open Font (en `fonts/`).
 - Dibujos y fondos hechos con IA.
 

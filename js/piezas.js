@@ -1,4 +1,4 @@
-/* Piezas con las que se escriben las lecciones (contenido-*.js). */
+/* Piezas con las que se escriben las lecciones (contenido/…). */
 var CUADERNO = [], HECHIZOS = [];
 
 function asignatura(a){ a.lecciones = []; a.corto = a.corto || a.nombre; CUADERNO.push(a); }
@@ -18,6 +18,11 @@ function prestado(html, nombre){ return '<aside class="prestado">' + (nombre ? d
 function aviso(html){ return '<div class="aviso"><svg viewBox="0 0 44 40" aria-hidden="true"><path d="M22 3.500C23 3.400 41 35 41 36.400C40 37.600 4 37.800 3 36.600C2.600 35.600 20.600 4 22 3.500Z" fill="#fbe9c8" stroke="#9b1c22" stroke-width="2.600" stroke-linejoin="round"/><path d="M22 14L21.600 26" stroke="#9b1c22" stroke-width="3.400" stroke-linecap="round"/><circle cx="21.800" cy="31.500" r="2" fill="#9b1c22"/></svg><p>' + html + '</p></div>'; }
 /* Punto débil de una teoría, con su sello de lacre */
 function critica(html){ return '<div class="critica"><span class="lacre" aria-hidden="true">!</span><p><strong>Crítica.</strong> ' + html + '</p></div>'; }
+
+/* Preguntas con la respuesta tapada: se destapa al tocarla */
+function repaso(lista){ return '<p class="sub">Toca cada respuesta para destaparla:</p><ol class="repaso">' + lista.map(function(x){ return '<li><p>' + x[0] + '</p><button type="button" class="resp" aria-expanded="false"><span>' + x[1] + '</span></button></li>'; }).join('') + '</ol>'; }
+/* Marca de los apartados que no se han dado en clase (mas:true) */
+var SELLO = '<b class="sello">Ampliación</b>';
 
 var SI = '<svg class="marca" viewBox="0 0 24 24" role="img" aria-label="Sí"><path d="M4 13L10 19L21 4" fill="none" stroke="#2f5a26" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var NO = '<svg class="marca" viewBox="0 0 24 24" role="img" aria-label="No"><path d="M5 5L19 20M19 4L5 20" fill="none" stroke="#a11d26" stroke-width="3" stroke-linecap="round"/></svg>';

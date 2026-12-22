@@ -27,7 +27,7 @@ function cabecera(a, l){
   return '<header class="cab"><img class="dib esc" src="img/dib/escudo.webp" width="' + MEDIDAS.escudo[0] + '" height="' + MEDIDAS.escudo[1] + '" alt="Escudo de Gryffindor" draggable="false"><div><h2' + (a.nombre.length > 24 ? ' class="largo"' : '') + '>' + a.nombre + '</h2><p class="autor">Hogwarts · Gryffindor</p></div></header>' +
     '<p class="lec"><span>Lección ' + l.n + ' · ' + l.titulo + '</span></p>';
 }
-function titulo(t){ return '<h3 class="' + (t.menor ? 'menor' : '') + '"><span>' + t.t + '</span></h3>'; }
+function titulo(t){ return '<h3 class="' + (t.menor ? 'menor' : '') + (t.mas ? ' con-sello' : '') + '"><span>' + t.t + '</span>' + (t.mas ? SELLO : '') + '</h3>'; }
 var aparte = document.implementation.createHTMLDocument('');   /* documento inerte: leer HTML aquí no descarga los dibujos */
 function hueca(h){                              /* mismas medidas, sin descargar: siluetas vacías en lugar de dibujos */
   return h.replace(/src="img\/[^"]+" width="(\d+)" height="(\d+)"/g, 'src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27$1%27 height=%27$2%27/%3E" width="$1" height="$2"').replace(/href="img\/[^"]+"/g, '');
@@ -37,7 +37,7 @@ function bloques(t){                            /* parte un tema en bloques que 
   Array.prototype.forEach.call(c.children, function(e){
     if (/^(UL|OL)$/.test(e.tagName) && !e.classList.contains('junto')) {
       Array.prototype.forEach.call(e.children, function(li, i){
-        r.push({ h:'<' + e.tagName + (e.tagName === 'OL' ? ' start="' + (i + 1) + '" style="counter-reset:n ' + i + '"' : '') + '>' + li.outerHTML + '</' + e.tagName + '>', lista:i > 0 });
+        r.push({ h:'<' + e.tagName + (e.className ? ' class="' + e.className + '"' : '') + (e.tagName === 'OL' ? ' start="' + (i + 1) + '" style="counter-reset:n ' + i + '"' : '') + '>' + li.outerHTML + '</' + e.tagName + '>', lista:i > 0 });
       });
     } else r.push({ h:e.outerHTML, pega:e.classList.contains('sub') || /:$/.test(e.textContent.trim()) });
   });
@@ -71,21 +71,22 @@ function reparte(a, l){
   Array.prototype.forEach.call(caja.children, function(e, i){ bs[i].al = e.offsetHeight; });
   sonda.innerHTML = '';
   /* mejor[p][j]: coste mínimo de colocar los bloques 0..j-1 en p hojas */
-  var MAX = 16, mejor = [[0]], de = [[0]];
+  var MAX = 40, mejor = [[0]], de = [[0]], hasta = [0]; bs.forEach(function(b, k){ hasta[k + 1] = hasta[k] + b.al; });
   function coste(i, j, fin){
-    var u = 0; for (var k = i; k < j; k++) u += bs[k].al;
-    if (u > alto * 1.06) return Infinity;       /* si se pasa por poco, la hoja se encoge un pelín */
+    var u = hasta[j] - hasta[i];
     var hueco = Math.max(0, alto - u) / alto, c = fin ? hueco * hueco * 1.3 : hueco * hueco * 4;
     if (u > alto) c += .1;
+    if (j < n && bs[j].lista) c += (bs[j + 1] && bs[j + 1].lista ? 0 : .14) + (bs[j - 1].lista ? 0 : .12);   /* que no quede un punto suelto a un lado */
     if (j < n) { if (bs[j - 1].tit || bs[j - 1].cab || bs[j - 1].pega) return Infinity; if (!bs[j].tit) c += (bs[j].lista ? .12 : .07) + (bs[j - 2] && bs[j - 2].tit ? .15 : 0); }
     return c;
   }
   var elegido = 0, total = Infinity;
-  for (var p = 1; p <= MAX; p++) {
+  for (var p = 1; p <= Math.min(MAX, n); p++) {
     mejor[p] = []; de[p] = [];
     for (var j = 1; j <= n; j++) {
       mejor[p][j] = Infinity;
       for (var i = j - 1; i >= 0; i--) {
+        if (hasta[j] - hasta[i] > alto * 1.06) break;   /* si se pasa por poco, la hoja se encoge un pelín */
         if (!(mejor[p - 1][i] < Infinity)) continue;
         var c = coste(i, j, j === n); if (c === Infinity) continue;
         if (mejor[p - 1][i] + c < mejor[p][j]) { mejor[p][j] = mejor[p - 1][i] + c; de[p][j] = i; }
@@ -108,26 +109,32 @@ function compone(){                             /* todo el cuaderno: [{html, cla
     a.lecciones.forEach(function(l){
       if (!movil && hojas.length % 2 === 0) hojas.push({ tipo:'lamina', a:a, l:l, id:idLec(a, l) + '-0' });
       l.hoja = hojas.length;
-      var pag = reparte(a, l);
-      pag.forEach(function(p, k){ hojas.push({ tipo:'texto', a:a, l:l, p:p, ult:k === pag.length - 1, solo:!!(pag.length % 2), id:idLec(a, l) + (k ? '-' + (p.tema + 1) : '') }); });
+      var pag = reparte(a, l), ad = movil ? [] : (l.adornos || []).slice();
+      pag.forEach(function(p, k){ if (p.libre > 185 && k < pag.length - 1 && ad.length) p.adorno = ad.shift(); });   /* un dibujo en las hojas que quedan muy vacías */
+      pag.forEach(function(p, k){ hojas.push({ tipo:'texto', a:a, l:l, p:p, ult:k === pag.length - 1, solo:!!(pag.length % 2), id:idLec(a, l) + (k ? '-' + (p.tema + 1) + (p.bs.some(function(b){ return b.tit && b.tema === p.tema; }) ? '' : 'b') : '') }); });
       if (!movil && pag.length % 2) hojas.push({ tipo:'cierre', a:a, l:l, id:idLec(a, l) + '-fin' });
     });
   });
   hojas.push({ tipo:'hechizos', id:'hechizos' }, { tipo:'creditos', id:'creditos' });
-  var usados = {}; hojas.forEach(function(h){ while (usados[h.id]) h.id += 'b'; usados[h.id] = 1; });   /* un tema largo ocupa varias hojas: cada una con su enlace */
+  var usados = {}; hojas.forEach(function(h){ while (usados[h.id]) h.id += 'b'; usados[h.id] = 1; });   /* un tema largo ocupa varias hojas: la del título lleva el enlace limpio y las que siguen, una «b» */
 }
 
+function destino(x){                            /* del título del apartado a su enlace: se pueden añadir apartados sin tocar la lista */
+  var m = x[2].split('-'), l = CUADERNO.find(function(a){ return a.id === m[0]; }).lecciones.find(function(l){ return l.n === +m[1]; });
+  return x[2] + '-' + (l.temas.findIndex(function(t){ return t.t === x[3]; }) + 1);
+}
 function interior(h){
-  if (h.tipo === 'exlibris') return '<div class="caja centro ex">' + dib('castillo-luna', movil ? 270 : 400, 'El castillo de noche') + '<p class="nombre">Apuntes de clase</p><p class="p2">Colegio Hogwarts de Magia y Hechicería</p>' + dib('escudo', 116, 'Escudo de Gryffindor') + '<p class="lema">Valor · Osadía · Nobleza</p><p class="modo">Paso de hoja <button type="button" data-anima aria-pressed="' + anima + '">' + (anima ? 'animado' : 'sin animación') + '</button></p></div>';
+  if (h.tipo === 'exlibris') return '<div class="caja centro ex">' + dib('castillo-luna', movil ? 270 : 400, 'El castillo de noche') + '<p class="nombre">Apuntes de clase</p><p class="p2">Colegio Hogwarts de Magia y Hechicería</p>' + dib('escudo', 116, 'Escudo de Gryffindor') + '<p class="lema">Valor · Osadía · Nobleza</p><p class="aclara">Los temas con el sello ' + SELLO + ' van más allá de lo que se ha dado en clase.</p><p class="modo">Paso de hoja <button type="button" data-anima aria-pressed="' + anima + '">' + (anima ? 'animado' : 'sin animación') + '</button></p></div>';
   if (h.tipo === 'indice') return '<div class="caja ind"><h2>Índice</h2>' + CUADERNO.map(function(a){
     return '<section class="a-' + a.id + '"><h4><a href="#' + idLec(a, a.lecciones[0]) + '">' + a.nombre + '</a></h4><ol>' + a.lecciones.map(function(l){ return '<li><a href="#' + idLec(a, l) + '"><span class="n">' + l.n + '.</span><span class="t">' + l.titulo + '</span><i></i><span class="pg">' + l.hoja + '</span></a></li>'; }).join('') + '</ol></section>'; }).join('') + '</div>';
-  if (h.tipo === 'hechizos') return '<div class="caja hech"><h2>Hechizos estudiados</h2><ul>' + HECHIZOS.map(function(x){ return '<li><a href="#' + x[2] + '"><strong>' + x[0] + '</strong><span>' + x[1] + '</span></a></li>'; }).join('') + '</ul>' + dib('varita-chispa', 190, 'Una varita que chispea') + '</div>';
-  if (h.tipo === 'creditos') return '<div class="caja centro cred">' + dib('chimenea', movil ? 270 : 390, 'La chimenea de la sala común') + '<p>Sala común de Gryffindor</p><p class="peq">Los papelitos de «Dato extra» están resumidos del <a href="https://spoty1274-commits.github.io/libro-hogwarts/" target="_blank" rel="noopener">Libro de clases de Hogwarts</a>.</p><p class="peq">Página de aficionados, sin relación con Warner Bros. ni con J. K. Rowling.</p></div>';
+  if (h.tipo === 'hechizos') return '<div class="caja hech"><h2>Hechizos estudiados</h2><ul>' + HECHIZOS.map(function(x){ return '<li><a href="#' + destino(x) + '"><strong>' + x[0] + '</strong><span>' + x[1] + '</span></a></li>'; }).join('') + '</ul>' + dib('varita-chispa', 190, 'Una varita que chispea') + '</div>';
+  if (h.tipo === 'creditos') return '<div class="caja centro cred">' + dib('chimenea', movil ? 270 : 390, 'La chimenea de la sala común') + '<p>Sala común de Gryffindor</p><p class="peq">Parte de los datos, y los papelitos de «Dato extra», están resumidos del <a href="https://spoty1274-commits.github.io/libro-hogwarts/" target="_blank" rel="noopener">Libro de clases de Hogwarts</a>. Los temas con el sello ' + SELLO + ' salen de los libros de Harry Potter y de la ciencia y la historia muggles.</p><p class="peq">Página de aficionados, sin relación con Warner Bros. ni con J. K. Rowling.</p></div>';
   if (h.tipo === 'lamina' || h.tipo === 'cierre') return '<div class="caja centro lam">' + dib(h.l.cierre, movil ? 240 : 360, '') + '</div>';
   var bs = h.p.bs, s = h.p.libre || 0, hueco = movil ? 12 : 0, aire = 0, fin = '';
   if (!movil && s > 0) {
     var tits = bs.filter(function(b, i){ return i && b.tit; }).length, sueltos = bs.filter(function(b){ return !b.tit && !b.lista; }).length;
     if (h.ult && !h.solo && s > 190) { var al = Math.min(s - 60, 250), m = MEDIDAS[h.l.cierre], an = Math.min(al * m[0] / m[1], 420); fin = '<div class="remate">' + dib(h.l.cierre, Math.round(an), '') + '</div>'; s -= an * m[1] / m[0] + 20; }
+    if (h.p.adorno) { var mo = MEDIDAS[h.p.adorno], ao = Math.min((s - 40) * mo[0] / mo[1], 210 * mo[0] / mo[1], 300); fin = '<div class="remate">' + dib(h.p.adorno, Math.round(ao), '') + '</div>'; s -= ao * mo[1] / mo[0] + 20; }
     hueco = Math.max(0, Math.min(tits ? s / (tits + .6) : 0, 34)); aire = Math.max(0, Math.min((s - hueco * tits - 14) / (sueltos + tits * .5 + 1), 13));
   }
   return '<div class="caja" style="--mas:' + hueco.toFixed(1) + 'px;--aire:' + aire.toFixed(1) + 'px">' + (h.p.zoom < 1 ? '<div style="zoom:' + h.p.zoom + '">' : '') + bs.map(envuelve).join('') + (h.p.zoom < 1 ? '</div>' : '') + fin + '</div>';
@@ -266,7 +273,7 @@ var fichas = null;
 function indexa(){
   var c = aparte.createElement('div'); fichas = [];
   CUADERNO.forEach(function(a){ a.lecciones.forEach(function(l){ l.temas.forEach(function(t, k){
-    c.innerHTML = t.h.replace(/<img[^>]*>/g, '').replace(/<\/(p|li|h4|td|th|b)>/g, ' $&'); var x = c.textContent.replace(/\s+/g, ' ').trim(); fichas.push({ a:a, l:l, t:t.t, x:x, ll:llano(t.t + ' ' + x), id:idLec(a, l) + '-' + (k + 1) }); }); }); });
+    c.innerHTML = t.h.replace(/<img[^>]*>/g, '').replace(/<\/(p|li|h4|td|th|b)>/g, ' $&'); var x = c.textContent.replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim(); fichas.push({ a:a, l:l, t:t.t, x:x, ll:llano(t.t + ' ' + x), id:idLec(a, l) + '-' + (k + 1) }); }); }); });
 }
 function lista(){
   if (!fichas) indexa();
@@ -290,6 +297,7 @@ $('q').oninput = lista; $('q').onkeydown = function(e){ if (e.key === 'Escape') 
 document.addEventListener('click', function(e){
   if (e.target.tagName === 'DIALOG') { e.target.close(); return; }
   if (e.target.closest('[data-anima]')) { anima = !anima; try { localStorage.setItem('cuaderno-animacion', anima ? 'si' : 'no'); } catch (x) {} document.body.classList.toggle('sin-mov', !anima); asienta(); quieta(); var bo = libro.querySelector('[data-anima]'); if (bo) bo.focus(); return; }
+  var re = e.target.closest('.resp'); if (re) { re.setAttribute('aria-expanded', re.classList.toggle('ver')); return; }
   var t = e.target.closest('[data-ir],[data-id],a[href^="#"]'); if (!t) return;
   e.preventDefault(); document.querySelectorAll('dialog[open]').forEach(function(d){ d.close(); });
   ir(t.dataset.ir ? +t.dataset.ir : busca(t.dataset.id || t.getAttribute('href').slice(1)));
