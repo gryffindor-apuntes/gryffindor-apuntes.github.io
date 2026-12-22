@@ -2,6 +2,8 @@
 
 Apuntes de clase de Hogwarts en forma de cuaderno que pasa las hojas: Encantamientos, Transformaciones, Pociones, Herbología, Defensa contra las Artes Oscuras, Astronomía e Historia de la Magia.
 
+**Ver el cuaderno: <https://gryffindor-apuntes.github.io/>**
+
 Es una web estática: no hay que instalar ni compilar nada. Para verla en el ordenador, abre `index.html` con el navegador.
 
 ## Añadir una lección
