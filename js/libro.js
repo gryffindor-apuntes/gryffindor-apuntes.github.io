@@ -4,7 +4,6 @@
 var AP = 600, AL = 770;                       /* tamaño de una hoja en escritorio; luego se escala entera */
 var $ = function(id){ return document.getElementById(id); };
 var mesa = $('mesa'), libro = $('libro'), hojas = [], pos = 0, movil = false, vuelo = null;
-var quieto = matchMedia('(prefers-reduced-motion:reduce)');
 
 /* ---------- Cintas de título, una por color ---------- */
 function mezcla(hex, con, p){
@@ -119,7 +118,7 @@ function compone(){                             /* todo el cuaderno: [{html, cla
 }
 
 function interior(h){
-  if (h.tipo === 'exlibris') return '<div class="caja centro ex">' + dib('castillo-luna', movil ? 270 : 400, 'El castillo de noche') + '<p class="nombre">Apuntes de clase</p><p class="p2">Colegio Hogwarts de Magia y Hechicería</p>' + dib('escudo', 116, 'Escudo de Gryffindor') + '<p class="lema">Valor · Osadía · Nobleza</p></div>';
+  if (h.tipo === 'exlibris') return '<div class="caja centro ex">' + dib('castillo-luna', movil ? 270 : 400, 'El castillo de noche') + '<p class="nombre">Apuntes de clase</p><p class="p2">Colegio Hogwarts de Magia y Hechicería</p>' + dib('escudo', 116, 'Escudo de Gryffindor') + '<p class="lema">Valor · Osadía · Nobleza</p><p class="modo">Paso de hoja <button type="button" data-anima aria-pressed="' + anima + '">' + (anima ? 'animado' : 'sin animación') + '</button></p></div>';
   if (h.tipo === 'indice') return '<div class="caja ind"><h2>Índice</h2>' + CUADERNO.map(function(a){
     return '<section class="a-' + a.id + '"><h4><a href="#' + idLec(a, a.lecciones[0]) + '">' + a.nombre + '</a></h4><ol>' + a.lecciones.map(function(l){ return '<li><a href="#' + idLec(a, l) + '"><span class="n">' + l.n + '.</span><span class="t">' + l.titulo + '</span><i></i><span class="pg">' + l.hoja + '</span></a></li>'; }).join('') + '</ol></section>'; }).join('') + '</div>';
   if (h.tipo === 'hechizos') return '<div class="caja hech"><h2>Hechizos estudiados</h2><ul>' + HECHIZOS.map(function(x){ return '<li><a href="#' + x[2] + '"><strong>' + x[0] + '</strong><span>' + x[1] + '</span></a></li>'; }).join('') + '</ul>' + dib('varita-chispa', 190, 'Una varita que chispea') + '</div>';
@@ -181,26 +180,73 @@ function vecinas(){                             /* trae por adelantado los dibuj
   });
 }
 
-function pasa(a, b){                            /* a → b, en escritorio */
-  var adelante = b > a, x = adelante ? a : b, y = adelante ? b : a;       /* la hoja va del pliego x (frente) al y (dorso) */
-  monta(x ? pinta(x, 'izq') : '', pinta(y + 1, 'der'));
-  var hoja = document.createElement('div'); hoja.className = 'vuela' + (x ? '' : ' dura'); hoja.setAttribute('aria-hidden', 'true');
-  hoja.innerHTML = '<div class="cara f">' + (x ? pinta(x + 1, 'der') : pinta(0)) + '<i></i></div><div class="cara d">' + pinta(y, 'izq') + '<i></i></div>';
-  libro.insertBefore(hoja, libro.querySelector('.lomo')); pos = b; viste();
-  var ms = x ? 780 : 1000, giro = x ? [{ transform:'rotateY(0deg) skewY(0deg)' }, { transform:'rotateY(-88deg) skewY(-3.5deg)' }, { transform:'rotateY(-180deg) skewY(0deg)' }] : [{ transform:'rotateY(0deg)' }, { transform:'rotateY(-180deg)' }];
-  var op = { duration:ms, easing:'cubic-bezier(.42,.02,.28,1)', direction:adelante ? 'normal' : 'reverse', fill:'both' };
-  var an = hoja.animate(giro, op), so = hoja.querySelectorAll('i');
-  so[0].animate([{ opacity:0 }, { opacity:.55 }, { opacity:.55 }], op); so[1].animate([{ opacity:.6 }, { opacity:.45 }, { opacity:0 }], op);
-  vuelo = { an:an }; an.onfinish = function(){ if (vuelo && vuelo.an === an) { vuelo = null; quieta(); } };
+/* ---------- Paso de hoja ----------
+   La hoja son varias tiras encadenadas; cada una gira un poco más que la anterior y el papel se curva. */
+var anima = true; try { anima = localStorage.getItem('cuaderno-animacion') !== 'no'; } catch (e) {}
+function hojaCurva(frente, dorso, n, ancho){
+  var w = ancho / n, raiz = null, padre = null, tiras = [];
+  for (var k = 0; k < n; k++) {
+    var t = document.createElement('div'); t.className = k ? 'tira' : 'tira vuela' + (n === 1 ? ' dura' : ''); t.style.width = w + 'px'; if (k) t.style.left = w + 'px';
+    t.innerHTML = '<div class="cara f"><div class="pag" style="width:' + ancho + 'px;left:' + (-k * w) + 'px">' + frente + '</div><i class="m"></i><i class="n"></i></div><div class="cara d"><div class="pag" style="width:' + ancho + 'px;left:' + (n === 1 ? 0 : (k + 1) * w + 1 - ancho) + 'px">' + dorso + '</div><i class="n"></i><i class="m"></i></div>';
+    if (padre) padre.appendChild(t); else raiz = t;
+    padre = t; tiras.push(t);
+  }
+  raiz.setAttribute('aria-hidden', 'true');
+  return { raiz:raiz, tiras:tiras };
 }
-function asienta(){ if (vuelo) { vuelo.an.onfinish = null; vuelo.an.cancel(); vuelo = null; quieta(); } }
+function mueve(tiras, tope, curva, op){         /* tope: giro final; curva(p): grados que se dobla el papel de lomo a borde */
+  var n = tiras.length, PASOS = 24, r;
+  tiras.forEach(function(t, k){
+    var giro = [], luz = [[], []];                /* luz en el borde de dentro y en el de fuera, para que la sombra no vaya a franjas */
+    for (var j = 0; j <= PASOS; j++) {
+      var p = j / PASOS, c = n > 1 ? curva(p) / (n - 1) : 0, total = tope * p + c * k;
+      giro.push({ transform:'rotateY(' + (-(k ? c : tope * p)).toFixed(3) + 'deg)' + (k || n === 1 ? '' : ' skewY(' + (-2 * Math.sin(Math.PI * p)).toFixed(3) + 'deg)') });
+      [total - c / 2, total + c / 2].forEach(function(g, q){ luz[q].push({ opacity:Math.max(0, .44 * Math.sin(Math.min(g, 180) * Math.PI / 180)).toFixed(3) }); });
+    }
+    var an = t.animate(giro, op), so = t.querySelectorAll(':scope > .cara > i'); if (!k) r = an;
+    if (n > 1) [0, 1, 1, 0].forEach(function(q, m){ so[m].animate(luz[q], op); });
+  });
+  return r;
+}
+function sombra(lado, clase, fr, op){ var d = document.createElement('div'); d.className = 'sombra ' + clase; libro.querySelector(lado).appendChild(d); d.animate(fr, op); return d; }
+function pasa(a, b){                            /* a → b */
+  var adelante = b > a, x = adelante ? a : b, y = adelante ? b : a, tapa = x === 0, caja = libro.querySelector('.lado-d .caja'), alto = caja ? caja.scrollTop : 0;
+  var op = { duration:movil ? (tapa ? 850 : 760) : tapa ? 1050 : 980, easing:movil ? 'cubic-bezier(.4,.05,.5,1)' : 'cubic-bezier(.42,.04,.3,1)', direction:adelante ? 'normal' : 'reverse', fill:'both' }, h, an, sombras, final;
+  if (movil) {                                  /* una sola hoja: se va por la izquierda y deja ver la siguiente */
+    monta('', pinta(y, 'der'));
+    h = hojaCurva(pinta(x, 'der'), '<article class="hoja"></article>', tapa ? 1 : 8, libro.clientWidth);
+    libro.appendChild(h.raiz);
+    libro.querySelectorAll(adelante ? '.vuela .f .caja' : '.lado-d .caja').forEach(function(c){ c.scrollTop = alto; });
+    an = mueve(h.tiras, 97, function(p){ return 44 * Math.sin(Math.PI * p); }, op);
+    sombras = [sombra('.lado-d', 'd', [{ opacity:.75 }, { opacity:.5 }, { opacity:0 }], op)];
+    final = function(){ libro.querySelector('.lado-d').innerHTML = pinta(b, 'der'); };
+  } else {                                      /* la hoja va del pliego x (frente) al y (dorso) */
+    monta(x ? pinta(x, 'izq') : '', pinta(y + 1, 'der'));
+    h = hojaCurva(x ? pinta(x + 1, 'der') : pinta(0), (tapa ? '<div class="cuero i"></div>' : '') + pinta(y, 'izq'), tapa ? 1 : 12, AP);
+    libro.insertBefore(h.raiz, libro.querySelector('.lomo'));
+    an = mueve(h.tiras, 180, function(p){ return (p < .5 ? 46 : 54) * Math.sin(2 * Math.PI * p); }, op);
+    sombras = [sombra('.lado-d', 'd', [{ opacity:.35 }, { opacity:.7, offset:.4 }, { opacity:0, offset:.8 }, { opacity:0 }], op)];
+    if (x) sombras.push(sombra('.lado-i', 'i', [{ opacity:0 }, { opacity:0, offset:.3 }, { opacity:.7, offset:.68 }, { opacity:.25 }], op));
+    final = function(){ if (adelante) libro.querySelector('.lado-i').innerHTML = pinta(y, 'izq'); else libro.querySelector('.lado-d').innerHTML = x ? pinta(x + 1, 'der') : pinta(0); };
+  }
+  libro.classList.add('pasando'); if (tapa) libro.classList.add('abriendo'); pos = b; viste(); clearTimeout(luego);
+  var v = vuelo = { an:an };
+  an.onfinish = function(){                     /* pone debajo la hoja quieta y, con sus dibujos listos, retira la que voló */
+    if (vuelo !== v) return;
+    final();
+    var ims = Array.prototype.map.call(libro.querySelectorAll('.lado-i img,.lado-d img'), function(i){ return i.decode ? i.decode().catch(function(){}) : 0; });
+    Promise.race([Promise.all(ims), new Promise(function(r){ setTimeout(r, 250); })]).then(function(){
+      if (vuelo !== v) return;
+      vuelo = null; h.raiz.remove(); sombras.forEach(function(d){ d.remove(); }); libro.classList.remove('pasando', 'abriendo'); luego = setTimeout(vecinas, 250);
+    });
+  };
+}
+function asienta(){ if (vuelo) { vuelo.an.onfinish = null; vuelo.an.cancel(); vuelo = null; libro.classList.remove('pasando', 'abriendo'); quieta(); } }
 
 function ir(i, seco){
   asienta(); i = Math.max(0, Math.min(i, hojas.length - 1)); if (!movil && i) i = izq(i);
   if (i === pos && !seco) return;
-  var a = pos;
-  if (!movil && !seco && !quieto.matches) pasa(a, i);
-  else { pos = i; quieta(); if (movil && !seco && !quieto.matches) libro.firstChild.animate([{ opacity:.2, transform:'translateX(' + (i > a ? 40 : -40) + 'px)' }, { opacity:1, transform:'none' }], { duration:240, easing:'ease-out' }); }
+  if (anima && !seco) pasa(pos, i); else { pos = i; quieta(); }
   var d = '#' + hojas[pos].id; if (location.hash !== d) history.replaceState(null, '', d);
 }
 function paso(d){ if (movil) ir(pos + d); else ir(pos === 0 ? (d > 0 ? 1 : 0) : pos + 2 * d < 1 ? 0 : pos + 2 * d > hojas.length - 1 ? pos : pos + 2 * d); }
@@ -243,6 +289,7 @@ $('buscar').onclick = function(){ $('d-buscar').showModal(); $('q').select(); };
 $('q').oninput = lista; $('q').onkeydown = function(e){ if (e.key === 'Escape') { e.preventDefault(); $('d-buscar').close(); } if (e.key === 'Enter') { e.preventDefault(); var a = $('q-lista').querySelector('a'); if (a) a.click(); } };
 document.addEventListener('click', function(e){
   if (e.target.tagName === 'DIALOG') { e.target.close(); return; }
+  if (e.target.closest('[data-anima]')) { anima = !anima; try { localStorage.setItem('cuaderno-animacion', anima ? 'si' : 'no'); } catch (x) {} document.body.classList.toggle('sin-mov', !anima); asienta(); quieta(); var bo = libro.querySelector('[data-anima]'); if (bo) bo.focus(); return; }
   var t = e.target.closest('[data-ir],[data-id],a[href^="#"]'); if (!t) return;
   e.preventDefault(); document.querySelectorAll('dialog[open]').forEach(function(d){ d.close(); });
   ir(t.dataset.ir ? +t.dataset.ir : busca(t.dataset.id || t.getAttribute('href').slice(1)));
@@ -256,11 +303,12 @@ mesa.addEventListener('touchstart', function(e){ x0 = e.touches.length === 1 ? e
 mesa.addEventListener('touchend', function(e){ if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6) paso(dx < 0 ? 1 : -1); });
 addEventListener('hashchange', function(){ ir(busca(location.hash.slice(1))); });
 var rel; addEventListener('resize', function(){ clearTimeout(rel); rel = setTimeout(function(){
+  if (!hojas.length) return;                    /* aún no ha arrancado */
   asienta(); var id = hojas[pos].id; if (mide()) { compone(); pos = busca(id); if (!movil && pos) pos = izq(pos); quieta(); } }, 120); });
 
 (function(){ var c = $('ascuas'), s = ''; for (var i = 0; i < 16; i++) s += '<i style="left:' + (45 + Math.random() * 55).toFixed(1) + '%;animation-duration:' + (9 + Math.random() * 12).toFixed(1) + 's;animation-delay:-' + (Math.random() * 20).toFixed(1) + 's;--dx:' + (-140 + Math.random() * 160).toFixed(0) + 'px"></i>'; c.innerHTML = s; })();
 
-function empieza(){ mide(); compone(); pos = busca(location.hash.slice(1)); if (!movil && pos) pos = izq(pos); quieta(); document.body.classList.add('listo'); }
+function empieza(){ document.body.classList.toggle('sin-mov', !anima); mide(); compone(); pos = busca(location.hash.slice(1)); if (!movil && pos) pos = izq(pos); quieta(); document.body.classList.add('listo'); }
 var F = ['20px Fondamento', 'italic 20px Fondamento', '500 20px Caveat', '700 20px Caveat'].map(function(f){ return document.fonts.load(f, 'aá¿'); });
 Promise.race([Promise.all(F), new Promise(function(r){ setTimeout(r, 3000); })]).then(empieza, empieza);
 window.__libro = { hojas:function(){ return hojas; }, ir:function(i){ ir(i, true); }, pos:function(){ return pos; } };

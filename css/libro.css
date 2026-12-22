@@ -154,9 +154,15 @@ img{display:block}
 .tapa .abre{top:85.500%;font:700 25px/1 var(--mano);color:#ffe7b5}.tapa .abre::after{content:"";display:block;width:150px;height:2px;margin:5px auto 0;background:currentColor;opacity:.6;transition:width .25s}.tapa:hover .abre::after{width:190px}
 
 /* ---- hoja que vuela ---- */
-.vuela{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;pointer-events:none}
-.cara{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.cara.d{transform:rotateY(180deg)}
-.cara>i{position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,rgba(40,16,2,.75),rgba(40,16,2,.18) 55%,rgba(40,16,2,.45))}.dura .cara>i{display:none}
+.tira{position:absolute;left:0;top:0;height:100%;transform-origin:0 50%;transform-style:preserve-3d;pointer-events:none;will-change:transform}
+.vuela{left:50%}.movil .vuela{left:0}
+.cara{position:absolute;top:0;bottom:0;left:0;right:-1px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}.cara.d{transform:rotateY(180deg)}
+.pag{position:absolute;top:0;height:100%}
+.cara>i{position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,#2b1204,rgba(43,18,4,.55) 50%,rgba(43,18,4,0))}.cara>i+i{background:linear-gradient(270deg,#2b1204,rgba(43,18,4,.55) 50%,rgba(43,18,4,0))}
+.abriendo>.cuero.i,.abriendo>.canto.i{opacity:0}.cara .cuero.i{width:calc(100% + 20px)}
+.dura .cara{overflow:visible;right:0}.dura .cara>i{display:none}
+.sombra{position:absolute;inset:0;pointer-events:none;opacity:0}.sombra.d{background:linear-gradient(90deg,rgba(40,16,2,.72),rgba(40,16,2,.3) 45%,rgba(40,16,2,.05))}.sombra.i{background:linear-gradient(270deg,rgba(40,16,2,.72),rgba(40,16,2,.3) 45%,rgba(40,16,2,.05))}
+.modo{margin:26px 0 0;font:500 19px/1.2 var(--mano);color:rgba(58,33,20,.75)}.modo button{padding:4px 2px;border:0;background:none;color:#8a1420;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 /* ---- barra ---- */
 .barra{position:relative;flex:none;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2.600vw,38px);height:54px;padding:0 14px 8px;font-size:19px}
@@ -178,11 +184,12 @@ dialog button[type=submit]{padding:9px 17px;border:0;border-radius:7px;cursor:po
 .sinjs{position:fixed;inset:auto 0 45%;text-align:center;font-size:22px}
 
 /* ---- móvil: una hoja a lo ancho, con desplazamiento ---- */
-.movil #mesa{perspective:none}
+.movil #mesa{perspective:none}.movil #mesa:has(.pasando){perspective:1500px}
 .movil #libro{position:absolute;inset:8px 8px 4px;transition:none}
 .movil .lado-d{position:absolute;inset:0;width:auto;height:auto}
 .movil .hoja{border-radius:5px;box-shadow:0 5px 18px rgba(0,0,0,.6);display:flex;flex-direction:column;font-size:18.500px;line-height:1.36}
 .movil .hoja .caja{position:relative!important;inset:auto;flex:1;min-height:0;overflow-y:auto;padding:22px 20px 10px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.movil .tira .hoja .caja{overflow:hidden}.movil .tira .hoja{box-shadow:none}
 .movil .hoja>footer{position:relative;left:0;right:0;bottom:0;padding:9px 20px 10px;border-top:1px dashed rgba(58,33,20,.3)}
 .movil .caja.centro{justify-content:safe center}
 .movil .b{padding-bottom:13px}.movil .cab{gap:12px}.movil .cab .esc{width:62px}.movil .cab h2{font-size:clamp(29px,9.400vw,46px)}.movil .cab h2.largo{font-size:26px}
@@ -196,4 +203,5 @@ dialog button[type=submit]{padding:9px 17px;border:0;border-radius:7px;cursor:po
  .dos{grid-template-columns:1fr}.formula{gap:7px}.frac{padding:0 5px}.arriba,.abajo{gap:7px}.formula b{font-size:16px}.formula small{font-size:13px}.formula .zeta{font-size:33px}.formula .dib{max-width:78px}
  .fila{gap:8px}.fila .dib{flex:0 1 auto;min-width:0}.hoja td,.hoja th{padding:6px 4px}.ex .nombre{font-size:42px}
 }
-@media (prefers-reduced-motion:reduce){.ambiente *{animation:none!important}#ascuas{display:none}#libro{transition:none}}
+@media (prefers-reduced-motion:reduce){.ambiente *{animation:none!important}#ascuas{display:none}}
+.sin-mov #libro{transition:none}
