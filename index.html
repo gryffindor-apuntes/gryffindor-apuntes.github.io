@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuaderno de Apuntes · Gryffindor</title>
+<meta name="description" content="Apuntes de clase de Hogwarts con ambiente de Gryffindor: Encantamientos, Transformaciones, Pociones, Herbología, Defensa, Astronomía e Historia de la Magia.">
+<meta name="theme-color" content="#160b07">
+<meta property="og:title" content="Cuaderno de Apuntes · Gryffindor">
+<meta property="og:description" content="Los apuntes de clase de Hogwarts, junto a la chimenea de la sala común.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="img/compartir.jpg">
+<link rel="icon" href="img/icono.png">
+<link rel="preload" href="fonts/fondamento-normal-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/caveat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/libro.css">
+</head>
+<body>
+<div class="ambiente" aria-hidden="true"><i class="fuego"></i><i class="vela"></i><i class="borde"></i><div id="ascuas"></div></div>
+
+<div class="app">
+  <main id="mesa"><div id="libro"></div></main>
+  <nav class="barra" aria-label="Pasar página">
+    <button type="button" id="antes"><span class="fl" aria-hidden="true">‹</span><span class="tx">Anterior</span></button>
+    <button type="button" id="indice">Índice</button>
+    <button type="button" id="buscar">Buscar</button>
+    <span id="cuenta" aria-live="polite"></span>
+    <button type="button" id="despues"><span class="tx">Siguiente</span><span class="fl" aria-hidden="true">›</span></button>
+  </nav>
+</div>
+
+<dialog id="d-buscar" aria-label="Buscar en el cuaderno">
+  <form method="dialog"><label for="q">Buscar en el cuaderno</label><div><input id="q" type="search" autocomplete="off" placeholder="mandrágora, albedo, Levioso…"><button type="submit">Cerrar</button></div></form>
+  <p id="q-nada"></p><ol id="q-lista"></ol>
+</dialog>
+
+<noscript><p class="sinjs">Este cuaderno necesita JavaScript para pasar las hojas.</p></noscript>
+<script src="js/medidas.js"></script>
+<script src="js/piezas.js"></script>
+<script src="js/contenido-1.js"></script>
+<script src="js/contenido-2.js"></script>
+<script src="js/contenido-3.js"></script>
+<script src="js/libro.js"></script>
+</body>
+</html>
