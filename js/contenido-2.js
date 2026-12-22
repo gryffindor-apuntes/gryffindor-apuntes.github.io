@@ -99,7 +99,7 @@ leccion('herbologia', {
         <li>Concentrar la energía mágica como si imagináramos una fuente de luz en nosotros.</li>
         <li>Dirigir la punta de la varita hacia el ejemplar botánico que queremos iluminar.</li>
       </ol></div>
-      <p class="ojo">Otorga luz solar durante 30 minutos.</p>` },
+      <p class="ojo">Otorga luz solar durante 20 minutos.</p>` },
     { t:'El agua: Aguamenti', h:`
       <p>El agua es otro elemento importante. Permite transportar nutrientes, mantener los tejidos y favorecer el desarrollo de la planta. Debemos tener cuidado con la cantidad, ya que hay plantas que la necesitan y otras no.</p>
       <div class="lado"><div><p><strong>Aguamenti</strong> es el hechizo que sirve para hidratar la planta.</p><p class="ojo">Ejemplo: el díctamo necesita 2 chorros de Aguamenti.</p></div>${dib('regadera', 142, 'Una regadera')}</div>
