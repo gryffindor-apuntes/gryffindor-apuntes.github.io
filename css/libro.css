@@ -181,6 +181,22 @@ img{display:block}
 .barra .fl{font-size:25px;line-height:0;margin:0 5px}
 #cuenta{min-width:158px;text-align:center;font:500 23px/1 var(--mano);color:#dcbf8c;text-shadow:0 1px 3px #000}
 
+#musica{display:flex;align-items:center;padding:8px 9px}#musica[aria-pressed=true] .no{display:none}#musica[aria-pressed=false]{color:#b79a6c}
+
+/* ---- la noche: todo negro hasta el Lumos ---- */
+#noche{display:none;position:fixed;inset:0;z-index:50;overflow:hidden;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.noche #noche,.noche #destello{display:block}.noche body:not(.listo) #noche{background:#040202}
+@media (hover:hover) and (pointer:fine){#noche,#noche button{cursor:none}}
+#noche canvas{position:absolute;inset:0;width:100%;height:100%}
+#destello{display:none;position:fixed;z-index:51;left:0;top:0;width:512px;height:512px;margin:-256px 0 0 -256px;border-radius:50%;opacity:0;pointer-events:none;mix-blend-mode:screen;will-change:transform,opacity;background:radial-gradient(closest-side,#ffdf9e,#ffc872 26%,#f0a045 46%,rgba(206,112,34,.6) 66%,rgba(140,60,16,.24) 83%,transparent)}#destello b{position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#fffdf6,#fff6de 34%,rgba(255,232,180,.8) 52%,rgba(255,210,130,.3) 72%,transparent)}
+#mano{position:absolute;left:0;top:0;height:auto;max-width:none;pointer-events:none;will-change:transform;opacity:0;filter:sepia(0) saturate(.45) brightness(.34);-webkit-mask-image:radial-gradient(circle at 0 0,#000 30%,rgba(0,0,0,.8) 58%,transparent 90%);mask-image:radial-gradient(circle at 0 0,#000 30%,rgba(0,0,0,.8) 58%,transparent 90%);transition:opacity 1.2s,filter .5s}
+#mano.ver{opacity:1}.luz #mano{filter:sepia(.28) saturate(1.250) brightness(.97)}.sale #mano{opacity:0;transition:opacity .8s .15s}
+#noche p.voz{position:absolute;left:0;right:0;bottom:15%;margin:0;text-align:center;font-size:clamp(44px,9vmin,92px);font-style:italic;line-height:1.1;color:#ffe3a0;text-shadow:0 0 18px rgba(255,190,90,.75),0 0 50px rgba(255,150,50,.5);pointer-events:none;opacity:0;transition:opacity .7s}
+.voz span{display:inline-block;padding:0 .13em .1em;clip-path:inset(-40% 100% -40% -10%)}.dice .voz{opacity:1!important;transition:opacity .1s!important}.dice .voz span{clip-path:inset(-40% -10% -40% -10%);transition:clip-path .45s ease-out}.dice .voz span+span{transition-delay:.42s}
+.toca{position:absolute;left:0;right:0;bottom:15%;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}.toca.ver{opacity:1;visibility:visible;transition:opacity 1.2s .3s,visibility 0s}
+.toca button{border:0;background:none;cursor:pointer;padding:8px 16px}#enciende{font-size:clamp(24px,4.200vmin,34px);font-style:italic;color:#f0d59a;animation:late 3.200s ease-in-out infinite}#callado{font:500 21px/1.2 var(--mano);color:#b39466;text-decoration:underline;text-underline-offset:4px}#callado:hover{color:#ffe3a0}
+@keyframes late{50%{opacity:.62}}
+
 /* ---- diálogos ---- */
 dialog{padding:0;border:0;color:var(--tinta);background:#f3e0b2 url(../img/papel.webp) center/cover;box-shadow:0 20px 70px #000;border-radius:5px;color-scheme:light}
 dialog::backdrop{background:rgba(12,5,2,.78)}
@@ -206,7 +222,7 @@ dialog button[type=submit]{padding:9px 17px;border:0;border-radius:7px;cursor:po
 .movil .hoja h3{font-size:22px}.movil .hoja h3:not(.menor) span{border-left-width:30px;border-right-width:30px;border-image-width:8px 30px 13px}.movil .lec{font-size:19px}.movil .lec span{border-width:9px 30px 15px;border-image-width:9px 30px 15px}
 .movil .tapa{inset:0;margin:auto;aspect-ratio:.76;max-width:100%;max-height:100%;width:min(100%,(100dvh - 80px)*.76);container-type:inline-size}
 .movil .tapa .t1{font-size:10cqw}.movil .tapa .t2{font-size:5.400cqw}.movil .tapa .t3{font-size:3.600cqw}.movil .tapa .abre{font-size:max(5cqw,19px)}
-.movil .barra{gap:0;justify-content:space-between;height:52px;padding:0 6px 4px;font-size:17px}.movil .barra .tx{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.movil .barra .fl{font-size:34px}.movil .barra button{padding:11px 9px}.movil #cuenta{min-width:0;font-size:20px}
+.movil .barra{gap:0;justify-content:space-between;height:52px;padding:0 6px 4px;font-size:17px}.movil .barra .tx{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.movil .barra .fl{font-size:34px}.movil .barra button{padding:11px 9px}.movil #musica{padding:11px 5px}.movil #cuenta{min-width:0;font-size:20px}
 @media (max-width:520px){
  .lado{gap:12px}.lado>.dib{max-width:38%}.lado>figure{max-width:42%}.lado>.pila{max-width:32%}.con>.hueco{max-width:27%}
  .lado:has(>.dib+.dib){flex-wrap:wrap;justify-content:center}.lado:has(>.dib+.dib)>:first-child{flex-basis:100%}
