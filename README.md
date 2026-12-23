@@ -41,6 +41,8 @@ Si cambias un archivo de `js/` o `css/`, sube el número `?v=` de su línea en `
 | `critica('…')` | Punto débil de una teoría |
 | `<p class="ojo">` | Frase destacada en amarillo |
 | `<div class="ficha">` | Recuadro |
+| `<div class="tres">` | Tres dibujos en fila con su pie (`<figure>` y `<figcaption>`) |
+| `<a href="#pociones-1-3">` | Enlace a otro tema: asignatura, lección y número de tema |
 | `menor:true` en un apartado | Título subrayado, sin cinta |
 | `mas:true` en un apartado | Sello «Ampliación»: no se ha dado en clase |
 | `repaso([['pregunta', 'respuesta'], …])` | Preguntas con la respuesta tapada |

@@ -88,12 +88,14 @@ img{display:block}
 .hoja h3.menor span{margin:0;padding:0 14px 3px 2px;border:0;border-bottom:2px solid var(--acc);border-radius:0 0 60% 4px/0 0 8px 3px}
 .hoja h4{margin:0 0 4px;font:italic 400 20px/1.15 var(--pluma);color:var(--acc)}
 .sub{font-style:italic;color:var(--suave)}
+.b a{color:#8a1420;text-decoration:underline dotted 1.500px;text-underline-offset:4px}.b a:hover{background:rgba(238,180,58,.28)}.b a::after{content:"\00a0›";font-size:1.15em;line-height:0}
 .pregunta{font-size:23px;font-style:italic;text-align:center;text-wrap:balance!important;color:#8a1420}
 
 /* dibujos junto al texto */
 .dib{height:auto;max-width:100%;user-select:none}
 .lado{display:flex;align-items:center;gap:16px}.lado>:first-child{flex:1;min-width:0}.lado>.dib,.lado>figure,.lado>.pila{flex:none}.lado.inv{flex-direction:row-reverse}
 .lado>figure{display:table;width:1px}.lado>figure>.dib{max-width:none}.lado>figure>figcaption{display:table-caption;caption-side:bottom}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px}.tres .dib{max-width:100%;height:auto}
 .pila{display:grid;gap:12px;justify-items:center}
 .con{display:flex;align-items:center;gap:15px}.con>.hueco{flex:none}.con>div{flex:1}
 .con .dib{width:100%!important;max-height:104px;object-fit:contain}
@@ -123,7 +125,7 @@ img{display:block}
 .sello{display:inline-block;padding:2px 9px 3px;border:1.600px solid currentColor;border-radius:14px 5px 13px 6px/6px 12px 5px 14px;font:700 17px/1 var(--mano);letter-spacing:.02em;color:#8a5a10;background:rgba(238,180,58,.20);rotate:-2deg;white-space:nowrap}
 .hoja h3.con-sello{display:flex;align-items:center;gap:10px}.hoja h3.con-sello .sello{flex:none;margin-top:-4px}
 .aclara{max-width:430px;font-size:17px;color:var(--suave)}
-.hoja .repaso li p{line-height:1.25}
+.hoja .repaso li p{line-height:1.25}.caja ol.largo>li{padding-left:35px}
 .resp{display:block;max-width:100%;margin-top:3px;padding:2px 9px 3px;border:0;border-radius:5px 9px 4px 10px;cursor:pointer;text-align:left;font:500 22px/1.08 var(--mano);color:#7a1019;background:rgba(238,180,58,.16);transition:background .2s}
 .resp span{transition:opacity .25s}.resp:not(.ver){background:repeating-linear-gradient(-52deg,rgba(90,56,32,.46) 0 1.500px,rgba(90,56,32,.13) 1.500px 5px)}.resp:not(.ver) span{opacity:0}
 .resp:not(.ver):hover{background-color:rgba(238,180,58,.35)}
