@@ -88,6 +88,7 @@ img{display:block}
 .hoja h3.menor span{margin:0;padding:0 14px 3px 2px;border:0;border-bottom:2px solid var(--acc);border-radius:0 0 60% 4px/0 0 8px 3px}
 .hoja h4{margin:0 0 4px;font:italic 400 20px/1.15 var(--pluma);color:var(--acc)}
 .sub{font-style:italic;color:var(--suave)}
+.gesto{flex:none;max-width:52%;height:auto}.gesto text{font:700 24px/1 var(--mano);fill:#2b1910}
 .b a{color:#8a1420;text-decoration:underline dotted 1.500px;text-underline-offset:4px}.b a:hover{background:rgba(238,180,58,.28)}.b a::after{content:"\00a0›";font-size:1.15em;line-height:0}
 .pregunta{font-size:23px;font-style:italic;text-align:center;text-wrap:balance!important;color:#8a1420}
 
@@ -153,10 +154,10 @@ img{display:block}
 .ex .dib:first-child{margin-bottom:4px}
 .cred p{margin:0!important}.cred>p:not(.peq){font:500 26px/1.1 var(--mano)}.cred .peq{max-width:400px;font-size:17px;color:var(--suave)}.cred a{color:#8a1420}
 .ind h2{font-size:44px;margin-bottom:9px}.ind h2::after{background-size:210px 100%}
-.ind section{margin-bottom:8px}.ind h4{margin:0;font-size:21.500px}.ind a{color:inherit;text-decoration:none}.ind li{padding:0!important;margin:0!important}.ind li::before{display:none}
-.ind li a{display:flex;align-items:baseline;font-size:17.500px;line-height:1.34;padding-left:10px}.ind .n{width:22px;color:var(--rojo);font-style:italic}.ind i{flex:1;min-width:14px;margin:0 6px;border-bottom:2px dotted rgba(58,33,20,.38);translate:0 -4px}.ind .pg{font-style:italic;color:var(--acc)}
+.ind section{margin-bottom:4px}.ind h4{margin:0;font-size:21.500px}.ind a{color:inherit;text-decoration:none}.ind li{padding:0!important;margin:0!important}.ind li::before{display:none}
+.ind li a{display:flex;align-items:baseline;font-size:17.500px;line-height:1.26;padding-left:10px}.ind .n{width:22px;color:var(--rojo);font-style:italic}.ind i{flex:1;min-width:14px;margin:0 6px;border-bottom:2px dotted rgba(58,33,20,.38);translate:0 -4px}.ind .pg{font-style:italic;color:var(--acc)}
 .ind a:hover .t,.ind h4 a:hover{text-decoration:underline;text-decoration-color:var(--rojo);text-underline-offset:3px}
-.hech h2{font-size:38px;margin-bottom:14px}.hech li{padding:0;margin:0!important}.hech li::before{display:none}.hech a{display:block;padding:6px 6px;color:inherit;text-decoration:none;border-bottom:1px dashed rgba(58,33,20,.4)}.hech strong{font-size:22px;font-style:italic}.hech span{display:block;font:500 21px/1.1 var(--mano);color:var(--suave)}.hech a:hover{background:rgba(238,180,58,.2)}.hech>.dib{margin:16px auto 0;max-height:120px;object-fit:contain}
+.hech h2{font-size:38px;margin-bottom:8px}.hech li{padding:0;margin:0!important}.hech li::before{display:none}.hech a{display:block;padding:2px 6px 3px;color:inherit;text-decoration:none;border-bottom:1px dashed rgba(58,33,20,.4)}.hech strong{font-size:20px;line-height:1.15;font-style:italic}.hech span{display:block;font:500 19px/1.05 var(--mano);color:var(--suave)}.hech a:hover{background:rgba(238,180,58,.2)}.hech>.dib{margin:16px auto 0;max-height:120px;object-fit:contain}
 
 /* ---- tapa ---- */
 .tapa{position:absolute;inset:-16px -20px -16px -6px;padding:0;border:0;cursor:pointer;border-radius:6px 11px 11px 6px;background:#5a1016 url(../img/tapa.webp) center/100% 100%;box-shadow:0 10px 26px rgba(0,0,0,.55);color:#efc877;text-align:center;text-shadow:0 -1px 1px rgba(30,0,0,.9),0 1px 0 rgba(255,220,150,.18)}
@@ -232,6 +233,6 @@ dialog button[type=submit]{padding:9px 17px;border:0;border-radius:7px;cursor:po
  .fila{gap:8px}.fila .dib{flex:0 1 auto;min-width:0}.hoja td,.hoja th{padding:6px 3px}.hoja table{font-size:16px}.hoja th{font-size:17px}.hoja td:first-child{min-width:0}.ex .nombre{font-size:42px}
 }
 @media (max-width:520px){.hoja td,.hoja th{-webkit-hyphens:auto;hyphens:auto}.hoja table:has(th:nth-child(4)){font-size:14.500px}.hoja table:has(th:nth-child(4)) th{font-size:15.500px}.hoja table:has(th:nth-child(4)) :is(td,th){padding:6px 2px}}
-@media (max-width:374px){.movil .hoja .caja{padding-left:14px;padding-right:14px}.hoja table{font-size:14.500px}.hoja th{font-size:15px}.hoja table:has(th:nth-child(4)),.hoja table:has(th:nth-child(4)) th{font-size:13.500px}.sello{font-size:15px;padding:1px 6px 2px}.hoja h3.con-sello{gap:5px}}
+@media (max-width:374px){.movil .lado:has(.aviso){display:block}.movil .lado:has(.aviso) figure{margin:8px auto 0;width:max-content;max-width:100%}.movil .hoja .caja{padding-left:14px;padding-right:14px}.hoja table{font-size:14.500px}.hoja th{font-size:15px}.hoja table:has(th:nth-child(4)),.hoja table:has(th:nth-child(4)) th{font-size:13.500px}.sello{font-size:15px;padding:1px 6px 2px}.hoja h3.con-sello{gap:5px}}
 @media (prefers-reduced-motion:reduce){.ambiente *{animation:none!important}#ascuas{display:none}}
 .sin-mov #libro{transition:none}

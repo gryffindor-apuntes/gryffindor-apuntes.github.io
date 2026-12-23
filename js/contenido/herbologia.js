@@ -18,7 +18,7 @@ leccion('herbologia', {
         <div class="ficha centro">${dib('libros-lupa', 150, 'Libros de botánica y una lupa')}<h4>Botánica Educativa</h4><p>Se centra en estudiar la botánica para comprender mejor la naturaleza.</p></div>
         <div class="ficha centro">${dib('glicinia', 150, 'Glicinia y un cenador')}<h4>Botánica Ornamental</h4><p>Su principal fin es decorativo.</p></div>
       </div>
-      <div class="lado"><div>${aviso('Es muy importante recordar que una planta no necesita poseer magia para resultar útil o peligrosa. Un buen ejemplo es la <strong>adelfa</strong>: no posee magia, pero es peligrosa.')}</div><figure>${dib('adelfa', 170, 'Una adelfa en flor')}<figcaption>Adelfa (Nerium oleander)</figcaption></figure></div>
+      <div class="lado"><div>${aviso('Es muy importante recordar que una planta no necesita poseer magia para resultar útil o peligrosa. Un buen ejemplo es la <strong>adelfa</strong>: no posee magia, pero es peligrosa.')}</div><figure>${dib('adelfa', 146, 'Una adelfa en flor')}<figcaption>Adelfa (Nerium oleander)</figcaption></figure></div>
       <p class="ojo">Un buen herbólogo es una persona que puede comprender sus propiedades y características, y utilizar sus conocimientos para mejorar el mundo.</p>
       ${prestado('Hay herbólogos que llaman «mundanas» a las plantas no mágicas. En clase se evita, porque <b>suena despectivo</b>.')}` },
     { t:'Ejemplos de cada categoría', mas:true, h:`

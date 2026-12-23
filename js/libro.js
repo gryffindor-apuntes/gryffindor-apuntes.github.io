@@ -77,6 +77,7 @@ function reparte(a, l){
     var hueco = Math.max(0, alto - u) / alto, c = fin ? hueco * hueco * 1.3 : hueco * hueco * 4;
     if (u > alto) c += .1;
     if (j < n && bs[j].lista) c += (bs[j + 1] && bs[j + 1].lista ? 0 : .14) + (bs[j - 1].lista ? 0 : .12);   /* que no quede un punto suelto a un lado */
+    if (j < n && !bs[j].tit && !bs[j].lista && (!bs[j + 1] || bs[j + 1].tit)) c += .16;   /* ni el último párrafo de un tema solo en la hoja siguiente */
     if (j < n) { if (bs[j - 1].tit || bs[j - 1].cab || bs[j - 1].pega) return Infinity; if (!bs[j].tit) c += (bs[j].lista ? .12 : .07) + (bs[j - 2] && bs[j - 2].tit ? .15 : 0); }
     return c;
   }
@@ -127,7 +128,7 @@ function interior(h){
   if (h.tipo === 'exlibris') return '<div class="caja centro ex">' + dib('castillo-luna', movil ? 270 : 400, 'El castillo de noche') + '<p class="nombre">Apuntes de clase</p><p class="p2">Colegio Hogwarts de Magia y Hechicería</p>' + dib('escudo', 116, 'Escudo de Gryffindor') + '<p class="lema">Valor · Osadía · Nobleza</p><p class="aclara">Los temas con el sello ' + SELLO + ' van más allá de lo que se ha dado en clase.</p><p class="modo">Paso de hoja <button type="button" data-anima aria-pressed="' + anima + '">' + (anima ? 'animado' : 'sin animación') + '</button></p></div>';
   if (h.tipo === 'indice') return '<div class="caja ind"><h2>Índice</h2>' + CUADERNO.map(function(a){
     return '<section class="a-' + a.id + '"><h4><a href="#' + idLec(a, a.lecciones[0]) + '">' + a.nombre + '</a></h4><ol>' + a.lecciones.map(function(l){ return '<li><a href="#' + idLec(a, l) + '"><span class="n">' + l.n + '.</span><span class="t">' + l.titulo + '</span><i></i><span class="pg">' + l.hoja + '</span></a></li>'; }).join('') + '</ol></section>'; }).join('') + '</div>';
-  if (h.tipo === 'hechizos') return '<div class="caja hech"><h2>Hechizos estudiados</h2><ul>' + HECHIZOS.map(function(x){ return '<li><a href="#' + destino(x) + '"><strong>' + x[0] + '</strong><span>' + x[1] + '</span></a></li>'; }).join('') + '</ul>' + dib('varita-chispa', 190, 'Una varita que chispea') + '</div>';
+  if (h.tipo === 'hechizos') return '<div class="caja hech"><h2>Hechizos estudiados</h2><ul>' + HECHIZOS.map(function(x){ return '<li><a href="#' + destino(x) + '"><strong>' + x[0] + '</strong><span>' + x[1] + '</span></a></li>'; }).join('') + '</ul>' + (HECHIZOS.length < 12 ? dib('varita-chispa', 96, 'Una varita que chispea') : '') + '</div>';
   if (h.tipo === 'creditos') return '<div class="caja centro cred">' + dib('chimenea', movil ? 270 : 390, 'La chimenea de la sala común') + '<p>Sala común de Gryffindor</p><p class="peq">Parte de los datos, y los papelitos de «Dato extra», están resumidos del <a href="https://spoty1274-commits.github.io/libro-hogwarts/" target="_blank" rel="noopener">Libro de clases de Hogwarts</a>. Los temas con el sello ' + SELLO + ' salen de los libros de Harry Potter y de la ciencia y la historia muggles.</p><p class="peq">Página de aficionados, sin relación con Warner Bros. ni con J. K. Rowling. La música y la voz del principio pertenecen a sus autores.</p></div>';
   if (h.tipo === 'lamina' || h.tipo === 'cierre') return '<div class="caja centro lam">' + dib(h.l.cierre, movil ? 240 : 360, '') + '</div>';
   var bs = h.p.bs, s = h.p.libre || 0, hueco = movil ? 12 : 0, aire = 0, fin = '';
