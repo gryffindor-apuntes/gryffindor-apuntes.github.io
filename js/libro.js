@@ -3,7 +3,7 @@
 'use strict';
 var AP = 600, AL = 770;                       /* tamaño de una hoja en escritorio; luego se escala entera */
 var $ = function(id){ return document.getElementById(id); };
-var mesa = $('mesa'), libro = $('libro'), hojas = [], pos = 0, movil = false, vuelo = null;
+var mesa = $('mesa'), libro = $('libro'), hojas = [], pos = 0, movil = false;
 
 /* ---------- Cintas de título, una por color ---------- */
 function mezcla(hex, con, p){
@@ -158,101 +158,224 @@ function mide(){
   } else libro.style.cssText = '';
   return antes !== movil;
 }
-function pestanas(i){
-  var h = hojas[i] || {}, act = h.a, k = act ? CUADERNO.indexOf(act) : i >= hojas.length - 2 ? CUADERNO.length : -1;
-  return CUADERNO.map(function(a, j){
-    return '<button type="button" class="pes a-' + a.id + (j <= k ? ' iz' : ' de') + (j === k ? ' on' : '') + '" style="top:' + (14 + j * 107) + 'px" data-id="' + idLec(a, a.lecciones[0]) + '"' + (j === k ? ' aria-current="true"' : '') + '><span' + (a.corto.length > 14 ? ' class="largo"' : '') + '>' + a.corto + '</span></button>';
-  }).join('');
-}
-function monta(I, D){
-  if (movil) { libro.className = ''; libro.innerHTML = '<div class="lado-d">' + D + '</div>'; return; }
-  libro.innerHTML = '<div class="cuero i"></div><div class="cuero d"></div><nav class="pestanas" aria-label="Asignaturas"></nav><div class="canto i"></div><div class="canto d"></div><div class="lado-i">' + I + '</div><div class="lado-d">' + D + '</div><div class="lomo"></div><div class="cinta"></div>';
+function seccion(i){ var h = hojas[i] || {}; return h.a ? CUADERNO.indexOf(h.a) : i >= hojas.length - 2 ? CUADERNO.length : -1; }
+function rotulo(a){ return '<span' + (a.corto.length > 14 ? ' class="largo"' : '') + '>' + a.corto + '</span>'; }
+function monta(){                               /* lo que no cambia al pasar hojas: tapas, cantos y pestañas */
+  libro.className = '';
+  libro.innerHTML = movil ? '<div class="lado-d"></div>' : '<div class="cuero i"></div><div class="cuero d"></div><nav class="pestanas" aria-label="Asignaturas">' + CUADERNO.map(function(a, j){
+    return '<button type="button" class="pes a-' + a.id + ' de" style="top:' + (14 + j * 107) + 'px" data-id="' + idLec(a, a.lecciones[0]) + '">' + rotulo(a) + '</button>'; }).join('') +
+    '</nav><div class="canto i"></div><div class="canto d"></div><div class="lado-i"></div><div class="lado-d"></div><div class="lomo"></div><div class="cinta"></div>';
 }
 function viste(){
   if (!movil) {
     libro.classList.toggle('cerrado', pos === 0);
-    var f = pos / hojas.length; libro.style.setProperty('--ci', (5 + 11 * f).toFixed(1) + 'px'); libro.style.setProperty('--cd', (16 - 11 * f).toFixed(1) + 'px');
-    libro.querySelector('.pestanas').innerHTML = pestanas(pos);
+    var f = pos / hojas.length; libro.querySelector('.canto.i').style.transform = 'scaleX(' + (.31 + .69 * f).toFixed(3) + ')'; libro.querySelector('.canto.d').style.transform = 'scaleX(' + (1 - .69 * f).toFixed(3) + ')';
+    var k = seccion(pos), k0 = aire.length ? seccion(aire[0].x) : k, k1 = aire.length ? ultima().y : pos; k1 = seccion(k1);
+    libro.querySelectorAll('.pestanas .pes').forEach(function(p, j){
+      var v = j > k0 && j <= k1, iz = v ? j <= k : j <= k0;                 /* v: esa va pegada a una hoja que está en el aire */
+      p.classList.toggle('iz', iz); p.classList.toggle('de', !iz); p.classList.toggle('on', j === k); p.classList.toggle('volando', v);
+      if (j === k) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
+    });
   }
+  if (!aire.length && !restos.length) libro.querySelectorAll('.pl').forEach(function(w){ var o = w.classList.contains('oculta'); if (w.inert !== o) w.inert = o; });   /* solo en reposo: cambiarlo obliga a recalcular la página entera */
+  libro.classList.toggle('pasando', aire.length + restos.length > 0);
+  libro.classList.toggle('abriendo', aire.concat(restos).some(function(f){ return f.x === 0; }));
   var h = hojas[pos], h2 = movil ? h : hojas[pos + 1] || h;
   $('antes').disabled = pos === 0; $('despues').disabled = pos + (movil ? 1 : 2) >= hojas.length && pos > 0;
   $('indice').disabled = h.tipo === 'indice' || h2.tipo === 'indice' && pos > 0;
   $('cuenta').textContent = pos === 0 ? 'Portada' : movil ? pos + ' / ' + (hojas.length - 1) : 'Páginas ' + pos + ' y ' + (pos + 1);
 }
-function quieta(){ if (movil) monta('', pinta(pos, 'der')); else monta(pos ? pinta(pos, 'izq') : '', pos ? pinta(pos + 1, 'der') : pinta(0)); viste(); clearTimeout(luego); luego = setTimeout(vecinas, 250); }
-var luego, pedidas = {};
+
+/* Cada página se lee una vez y después se copia. */
+var moldes = {};
+function pagina(i){
+  var t = moldes[i];
+  if (!t) { t = moldes[i] = document.createElement('template'); t.innerHTML = i < 0 || i >= hojas.length ? '' : pinta(i, movil || i % 2 === 0 ? 'der' : 'izq'); }
+  return document.importNode(t.content, true);
+}
+function pliego(l, i, oculto){                  /* la página i en el lado l del libro */
+  var c = libro.querySelector('.lado-' + l), w = c.querySelector(':scope > .pl[data-h="' + i + '"]');
+  if (!w) { w = document.createElement('div'); w.className = 'pl oculta'; w.inert = true; w.dataset.h = i; w.appendChild(pagina(i)); c.insertBefore(w, c.firstChild); }
+  if (oculto) return;
+  if (l === 'i') c.classList.toggle('vacia', i < 0);      /* con el libro cerrado no hay nada a la izquierda */
+  c.querySelectorAll(':scope > .pl').forEach(function(o){
+    if (o !== w && !o.classList.contains('oculta')) { o.querySelectorAll('.resp.ver').forEach(function(r){ r.classList.remove('ver'); r.setAttribute('aria-expanded', 'false'); }); if (movil) o.querySelectorAll('.caja').forEach(function(k){ k.scrollTop = 0; }); }
+    o.classList.toggle('oculta', o !== w);
+  });
+}
+function bases(){                               /* lo que se ve debajo: a cada lado, lo que dejan al descubierto las hojas que están en el aire */
+  var a = aire[0], z = ultima();
+  if (movil) return pliego('d', z ? z.y : pos);
+  pliego('i', (a ? a.x : pos) || -1); pliego('d', z ? z.y + 1 : pos ? pos + 1 : 0);
+}
+function quieta(nuevo){
+  aire.concat(restos).forEach(function(f){ f.ans.forEach(function(a){ a.onfinish = null; a.cancel(); }); f.raiz.remove(); f.sombras.forEach(function(d){ d.remove(); }); });
+  aire = []; restos = []; saldran.forEach(function(p){ clearTimeout(p.reloj); }); saldran = [];
+  if (nuevo || !libro.firstChild) { listas = {}; moldes = {}; monta(); }
+  bases(); viste(); espera();
+}
+
+/* ---------- Trabajo adelantado, en los ratos muertos ---------- */
+var luego, turno = 0, pedidas = {}, listas = {};
+var ocioso = window.requestIdleCallback ? function(f){ requestIdleCallback(f, { timeout:900 }); } : function(f){ setTimeout(f, 50); };
+function espera(){ clearTimeout(luego); luego = setTimeout(prepara, 140); }
+function prepara(){
+  var t = ++turno, s = movil ? 1 : 2, va = pos ? pos + s : 1, viene = pos > 1 ? pos - s : pos ? 0 : -1, cola = [], claves = {};
+  if (va < hojas.length) claves[pos + '>' + va] = 1; if (viene > -1) claves[viene + '>' + pos] = 1;
+  Object.keys(listas).forEach(function(k){ if (!claves[k]) { listas[k].raiz.remove(); delete listas[k]; } });
+  libro.querySelectorAll('.pl.oculta').forEach(function(w){ if (Math.abs(+w.dataset.h - pos) > 4) w.remove(); });
+  if (anima) Object.keys(claves).forEach(function(k){
+    var x = +k.split('>')[0], y = +k.split('>')[1];
+    cola.push(function(){ if (movil) pliego('d', x === pos ? y : x, true); else { pliego('i', x === pos ? y : x || -1, true); pliego('d', x === pos ? y + 1 : x ? x + 1 : 0, true); } });
+    cola.push(function(){ if (!listas[k]) listas[k] = fabrica(x, y, ''); });
+  });
+  cola.push(vecinas);
+  (function sigue(){ ocioso(function(){ if (t !== turno || aire.length || restos.length) return; cola.shift()(); if (cola.length) sigue(); }); })();
+}
 function vecinas(){                             /* trae por adelantado los dibujos de las hojas de al lado */
-  (movil ? [1, -1, 2] : [2, 3, 1, -1, -2]).forEach(function(d){
+  (movil ? [1, -1, 2] : [2, 3, 1, -1, -2, 4, 5]).forEach(function(d){
     var c = aparte.createElement('div'); c.innerHTML = pinta(pos + d, 'der');
     Array.prototype.forEach.call(c.querySelectorAll('img,image'), function(e){ var u = e.getAttribute('src') || e.getAttribute('href'); if (u && !pedidas[u]) { pedidas[u] = new Image(); pedidas[u].src = u; } });
   });
 }
 
 /* ---------- Paso de hoja ----------
-   La hoja son varias tiras encadenadas; cada una gira un poco más que la anterior y el papel se curva. */
+   Una hoja son varias tiras encadenadas; cada una gira un poco más que la anterior y el papel se curva.
+   En «aire» están las que vuelan, de la primera a la última del libro. Cada una une el pliego x (su cara) con el pliego y (su dorso):
+   si se pulsa deprisa se lanza otra detrás, y si uno se arrepiente la que va por el aire da la vuelta. */
 var anima = true; try { anima = localStorage.getItem('cuaderno-animacion') !== 'no'; } catch (e) {}
+var aire = [], restos = [], saldran = [], CURVA = [.42, .04, .3, 1];   /* saldran: las del abanico que aún no han despegado */
+function ultima(){ return aire[aire.length - 1]; }
+function trozo(clase, papa){ var d = document.createElement(clase === 'i' ? 'i' : 'div'); if (clase !== 'i') d.className = clase; papa.appendChild(d); return d; }
 function hojaCurva(frente, dorso, n, ancho){
   var w = ancho / n, raiz = null, padre = null, tiras = [];
   for (var k = 0; k < n; k++) {
-    var t = document.createElement('div'); t.className = k ? 'tira' : 'tira vuela' + (n === 1 ? ' dura' : ''); t.style.width = w + 'px'; if (k) t.style.left = w + 'px';
-    t.innerHTML = '<div class="cara f"><div class="pag" style="width:' + ancho + 'px;left:' + (-k * w) + 'px">' + frente + '</div><i class="m"></i><i class="n"></i></div><div class="cara d"><div class="pag" style="width:' + ancho + 'px;left:' + (n === 1 ? 0 : (k + 1) * w + 1 - ancho) + 'px">' + dorso + '</div><i class="n"></i><i class="m"></i></div>';
+    var t = document.createElement('div'); t.className = 'tira' + (n === 1 ? ' dura' : ''); t.style.width = w + 'px'; if (k) t.style.left = w + 'px';
+    [[frente, -k * w, 'f', 'mn'], [dorso, n === 1 ? 0 : (k + 1) * w + 1 - ancho, 'd', 'nm']].forEach(function(c){
+      var cara = trozo('cara ' + c[2], t), pag = trozo('pag', cara); pag.style.width = ancho + 'px'; pag.style.left = c[1] + 'px'; pag.appendChild(c[0]());
+      if (n > 1) c[3].split('').forEach(function(m){ trozo('i', cara).className = m; });
+    });
     if (padre) padre.appendChild(t); else raiz = t;
     padre = t; tiras.push(t);
   }
-  raiz.setAttribute('aria-hidden', 'true');
-  return { raiz:raiz, tiras:tiras };
+  raiz.setAttribute('aria-hidden', 'true'); raiz.inert = true;
+  return { raiz:raiz, tiras:tiras, sombras:[], ans:[] };
 }
-function mueve(tiras, tope, curva, op){         /* tope: giro final; curva(p): grados que se dobla el papel de lomo a borde */
-  var n = tiras.length, PASOS = 24, r;
-  tiras.forEach(function(t, k){
-    var giro = [], luz = [[], []];                /* luz en el borde de dentro y en el de fuera, para que la sombra no vaya a franjas */
-    for (var j = 0; j <= PASOS; j++) {
-      var p = j / PASOS, c = n > 1 ? curva(p) / (n - 1) : 0, total = tope * p + c * k;
-      giro.push({ transform:'rotateY(' + (-(k ? c : tope * p)).toFixed(3) + 'deg)' + (k || n === 1 ? '' : ' skewY(' + (-2 * Math.sin(Math.PI * p)).toFixed(3) + 'deg)') });
-      [total - c / 2, total + c / 2].forEach(function(g, q){ luz[q].push({ opacity:Math.max(0, .44 * Math.sin(Math.min(g, 180) * Math.PI / 180)).toFixed(3) }); });
+function relleno(i){                            /* página de pega para las que pasan volando: sus títulos y renglones que no da tiempo a leer */
+  var t = moldes['r' + i], h = hojas[i] || {};
+  if (!t) {
+    t = moldes['r' + i] = document.createElement('template');
+    var bs = h.p ? h.p.bs : [{ al:640 }];
+    t.innerHTML = '<article class="hoja ' + (i % 2 && !movil ? 'izq' : 'der') + (h.a ? ' a-' + h.a.id : '') + '"><div class="caja">' + bs.map(function(b){ return b.tit || b.cab ? envuelve(b) : '<div class="renglon" style="height:' + Math.round(b.al) + 'px"></div>'; }).join('') + '</div></article>';
+  }
+  return document.importNode(t.content, true);
+}
+function fabrica(x, y, pega){                   /* pega: qué caras van de relleno, «f» la de delante y «d» el dorso */
+  var tapa = x === 0, h, F = /f/.test(pega), D = /d/.test(pega);
+  if (movil) h = hojaCurva(function(){ return F ? relleno(x) : pagina(x); }, function(){ var b = document.createElement('article'); b.className = 'hoja'; return b; }, tapa ? 1 : 8, libro.clientWidth);
+  else {
+    h = hojaCurva(function(){ return F ? relleno(x + 1) : pagina(x ? x + 1 : 0); }, function(){ var p = D ? relleno(y) : pagina(y); if (tapa) { var c = document.createElement('div'); c.className = 'cuero i'; p.insertBefore(c, p.firstChild); } return p; }, tapa ? 1 : F && D ? 8 : 12, AP);
+    for (var j = seccion(x) + 1; j <= Math.min(seccion(y), CUADERNO.length - 1); j++) {   /* las asignaturas que quedan atrás se van con su hoja */
+      var a = CUADERNO[j], p = trozo('pesv a-' + a.id, h.tiras[h.tiras.length - 1]); p.style.top = 14 + j * 107 + 'px'; p.innerHTML = '<div class="pes de">' + rotulo(a) + '</div><div class="pes iz">' + rotulo(a) + '</div>';
+      if (j === seccion(y)) p.dataset.on = 1;
     }
-    var an = t.animate(giro, op), so = t.querySelectorAll(':scope > .cara > i'); if (!k) r = an;
-    if (n > 1) [0, 1, 1, 0].forEach(function(q, m){ so[m].animate(luz[q], op); });
+  }
+  h.x = x; h.y = y; h.raiz.classList.add('lista'); h.raiz.classList.add(y > pos ? 'delante' : 'detras');
+  libro.insertBefore(h.raiz, libro.querySelector('.lomo'));
+  return h;
+}
+var PASOS = 18, cuentas = {};
+function cuenta(n){                             /* giros y luces de las tiras: son siempre los mismos, se calculan una vez */
+  var c = cuentas[n + (movil ? 'm' : '')]; if (c) return c;
+  var tope = movil ? 97 : 180, giro = [], luz = [];
+  for (var j = 0; j <= PASOS; j++) {
+    var p = j / PASOS, d = n > 1 ? (movil ? 44 * Math.sin(Math.PI * p) : (p < .5 ? 46 : 54) * Math.sin(2 * Math.PI * p)) / (n - 1) : 0;
+    giro.push({ transform:'rotateY(' + (-d).toFixed(3) + 'deg)' });
+    for (var k = 0; k < n; k++) [-.5, .5].forEach(function(m, q){          /* luz en el borde de dentro y en el de fuera, para que la sombra no vaya a franjas */
+      ((luz[k] = luz[k] || [[], []])[q]).push({ opacity:Math.max(0, .44 * Math.sin(Math.max(0, Math.min(tope * p + d * (k + m), 180)) * Math.PI / 180)).toFixed(3) }); });
+  }
+  return cuentas[n + (movil ? 'm' : '')] = { giro:giro, luz:luz, tope:tope };
+}
+function mueve(h, op){
+  var n = h.tiras.length, c = cuenta(n), base = [];
+  for (var j = 0; j <= PASOS; j++) { var p = j / PASOS; base.push({ transform:'rotateY(' + (-(h.e0 + (c.tope - h.e0 - h.e1) * p)).toFixed(3) + 'deg)' + (n === 1 ? '' : ' skewY(' + (-2 * Math.sin(Math.PI * p)).toFixed(3) + 'deg)') }); }
+  h.tiras.forEach(function(t, k){
+    h.ans.push(t.animate(k ? c.giro : base, op));
+    if (n > 1) t.querySelectorAll(':scope > .cara > i').forEach(function(s){ h.ans.push(s.animate(c.luz[k][s.className === 'm' ? 0 : 1], op)); });
   });
+  var on = h.raiz.querySelector('.pesv[data-on]'); if (on) h.ans.push(on.animate([{ translate:'0px' }, { translate:'0px', offset:.6 }, { translate:'6px' }], op));   /* la elegida ya llega asomando */
+}
+function sombra(h, lado, clase, fr, op){ var d = document.createElement('div'); d.className = 'sombra ' + clase; libro.querySelector(lado).appendChild(d); h.sombras.push(d); h.ans.push(d.animate(fr, op)); }
+function lanza(x, y, hacia, o){                 /* hacia: 1 a la izquierda, -1 a la derecha */
+  var k = x + '>' + y, h = listas[k + o.pega] || fabrica(x, y, o.pega), z = ultima(), a = aire[0]; delete listas[k + o.pega];
+  /* las que descansan juntas van separadas por una fracción de grado: así se sabe cuál tapa a cuál */
+  if (hacia > 0) { h.e1 = z ? z.e1 + .07 : .04; h.e0 = .04 + o.bajo * .07; } else { h.e0 = a ? a.e0 + .07 : .04; h.e1 = .04 + o.bajo * .07; }
+  h.hacia = hacia; h.fin = false;
+  var de = libro.querySelector((movil || hacia > 0 ? '.lado-d' : '.lado-i') + '>.pl:not(.oculta)'), cara = hacia > 0 ? '.f' : '.d';
+  if (de && o.primera) {                        /* sale tal y como la dejó quien leía: respuestas destapadas y altura */
+    var ver = Array.prototype.map.call(de.querySelectorAll('.resp'), function(r){ return r.classList.contains('ver'); }), caja = de.querySelector('.caja'), alto = movil && caja ? caja.scrollTop : 0;
+    if (alto || ver.indexOf(true) > -1) h.raiz.querySelectorAll('.cara' + cara + ' .pag').forEach(function(p){
+      p.querySelectorAll('.resp').forEach(function(r, i){ r.classList.toggle('ver', !!ver[i]); }); if (alto && hacia > 0) { var c = p.querySelector('.caja'); if (c) c.scrollTop = alto; } });
+  }
+  var op = { duration:o.dura, easing:'cubic-bezier(' + (hacia > 0 ? CURVA : [1 - CURVA[2], 1 - CURVA[3], 1 - CURVA[0], 1 - CURVA[1]]).join() + ')', direction:hacia > 0 ? 'normal' : 'reverse', fill:'both' };   /* hacia atrás, la curva espejada: sale igual de pronta y se posa igual de suave */
+  h.raiz.classList.remove('lista', 'delante', 'detras', 'fuera'); h.raiz.classList.add('vuela');
+  mueve(h, op);
+  if (movil) { if (o.fondo) sombra(h, '.lado-d', 'd', [{ opacity:.75 }, { opacity:.5 }, { opacity:0 }], op); }
+  else {
+    if (o.fondo) sombra(h, '.lado-d', 'd', [{ opacity:.35 }, { opacity:.7, offset:.4 }, { opacity:0, offset:.8 }, { opacity:0 }], op);
+    if (o.frente && x) sombra(h, '.lado-i', 'i', [{ opacity:0 }, { opacity:0, offset:.3 }, { opacity:.7, offset:.68 }, { opacity:.25 }], op);
+  }
+  h.ans[0].onfinish = function(){ h.fin = true; recoge(); };
+  if (hacia > 0) aire.push(h); else aire.unshift(h);
+  return h;
+}
+function quita(h){ if (restos.indexOf(h) < 0) return; restos.splice(restos.indexOf(h), 1); h.raiz.remove(); h.sombras.forEach(function(d){ d.remove(); }); }
+function recoge(){                              /* la que se ha posado se retira cuando la página quieta de debajo ya tiene sus dibujos listos */
+  var q = [];
+  while (aire.length && aire[0].fin && aire[0].hacia > 0) q.push(aire.shift());
+  while (aire.length && ultima().fin && ultima().hacia < 0) q.push(aire.pop());
+  if (!q.length) return;
+  while (!aire.length && saldran.length) saldran[0].ya();
+  restos = restos.concat(q); bases(); viste();
+  var ims = Array.prototype.map.call(libro.querySelectorAll('.pl:not(.oculta) img'), function(i){ return i.decode ? i.decode().catch(function(){}) : 0; });
+  Promise.race([Promise.all(ims), new Promise(function(r){ setTimeout(r, 250); })]).then(function(){ requestAnimationFrame(function(){ q.forEach(quita); if (!aire.length && !restos.length) { viste(); espera(); } }); });
+}
+function cortes(x, y, ad){                      /* un salto largo pasa varias hojas seguidas, en abanico; la primera es la que ya estaba preparada */
+  var c = [x], s = movil ? 1 : 2; if (x === 0 && y > 1) { c.push(1); x = 1; }
+  var n = Math.min((y - x) / s, movil ? 3 : 4), m = [];
+  for (var k = 1; k < n; k++) m.push(k === 1 && ad ? x + s : k === n - 1 && !ad ? y - s : Math.round((x + (y - x) * k / n - 1) / s) * s + 1);
+  if (movil) m = m.map(function(v){ return Math.min(Math.max(v, x + 1), y - 1); });
+  return c.concat(m.filter(function(v, i){ return v > x && v < y && m.indexOf(v) === i; }), y);
+}
+function tanda(x, y, s){                        /* las hojas de un salto, por orden de salida */
+  var ad = s > 0, c = cortes(x, y, ad), n = c.length - 1, r = [];
+  for (var i = 0; i < n; i++) { var j = ad ? i : n - 1 - i; r.push({ x:c[j], y:c[j + 1], j:j, n:n, pega:n < 3 || i === 0 || c[j] === 0 ? '' : i < n - 1 ? 'fd' : ad ? 'f' : 'd' }); }
   return r;
 }
-function sombra(lado, clase, fr, op){ var d = document.createElement('div'); d.className = 'sombra ' + clase; libro.querySelector(lado).appendChild(d); d.animate(fr, op); return d; }
 function pasa(a, b){                            /* a → b */
-  var adelante = b > a, x = adelante ? a : b, y = adelante ? b : a, tapa = x === 0, caja = libro.querySelector('.lado-d .caja'), alto = caja ? caja.scrollTop : 0;
-  var op = { duration:movil ? (tapa ? 850 : 760) : tapa ? 1050 : 980, easing:movil ? 'cubic-bezier(.4,.05,.5,1)' : 'cubic-bezier(.42,.04,.3,1)', direction:adelante ? 'normal' : 'reverse', fill:'both' }, h, an, sombras, final;
-  if (movil) {                                  /* una sola hoja: se va por la izquierda y deja ver la siguiente */
-    monta('', pinta(y, 'der'));
-    h = hojaCurva(pinta(x, 'der'), '<article class="hoja"></article>', tapa ? 1 : 8, libro.clientWidth);
-    libro.appendChild(h.raiz);
-    libro.querySelectorAll(adelante ? '.vuela .f .caja' : '.lado-d .caja').forEach(function(c){ c.scrollTop = alto; });
-    an = mueve(h.tiras, 97, function(p){ return 44 * Math.sin(Math.PI * p); }, op);
-    sombras = [sombra('.lado-d', 'd', [{ opacity:.75 }, { opacity:.5 }, { opacity:0 }], op)];
-    final = function(){ libro.querySelector('.lado-d').innerHTML = pinta(b, 'der'); };
-  } else {                                      /* la hoja va del pliego x (frente) al y (dorso) */
-    monta(x ? pinta(x, 'izq') : '', pinta(y + 1, 'der'));
-    h = hojaCurva(x ? pinta(x + 1, 'der') : pinta(0), (tapa ? '<div class="cuero i"></div>' : '') + pinta(y, 'izq'), tapa ? 1 : 12, AP);
-    libro.insertBefore(h.raiz, libro.querySelector('.lomo'));
-    an = mueve(h.tiras, 180, function(p){ return (p < .5 ? 46 : 54) * Math.sin(2 * Math.PI * p); }, op);
-    sombras = [sombra('.lado-d', 'd', [{ opacity:.35 }, { opacity:.7, offset:.4 }, { opacity:0, offset:.8 }, { opacity:0 }], op)];
-    if (x) sombras.push(sombra('.lado-i', 'i', [{ opacity:0 }, { opacity:0, offset:.3 }, { opacity:.7, offset:.68 }, { opacity:.25 }], op));
-    final = function(){ if (adelante) libro.querySelector('.lado-i').innerHTML = pinta(y, 'izq'); else libro.querySelector('.lado-d').innerHTML = x ? pinta(x + 1, 'der') : pinta(0); };
-  }
-  libro.classList.add('pasando'); if (tapa) libro.classList.add('abriendo'); pos = b; viste(); clearTimeout(luego);
-  var v = vuelo = { an:an };
-  an.onfinish = function(){                     /* pone debajo la hoja quieta y, con sus dibujos listos, retira la que voló */
-    if (vuelo !== v) return;
-    final();
-    var ims = Array.prototype.map.call(libro.querySelectorAll('.lado-i img,.lado-d img'), function(i){ return i.decode ? i.decode().catch(function(){}) : 0; });
-    Promise.race([Promise.all(ims), new Promise(function(r){ setTimeout(r, 250); })]).then(function(){
-      if (vuelo !== v) return;
-      vuelo = null; h.raiz.remove(); sombras.forEach(function(d){ d.remove(); }); libro.classList.remove('pasando', 'abriendo'); luego = setTimeout(vecinas, 250);
-    });
-  };
+  while (saldran.length) saldran[0].ya();
+  var ad = b > a, s = ad ? 1 : -1, x = ad ? a : b, y = ad ? b : a, otras = aire.filter(function(h){ return h.hacia === -s; }), m = ad ? otras[0] : otras[otras.length - 1];
+  if (m && m.x === x && m.y === y) { m.hacia = s; m.fin = false; m.ans.forEach(function(n){ n.reverse(); }); pos = b; viste(); return; }
+  if (otras.length) quieta();                   /* había hojas yendo al otro lado: se posan y se empieza de cero */
+  restos.slice().forEach(quita); clearTimeout(luego); turno++;
+  while (aire.length > 4) { var v = ad ? aire[0] : ultima(); v.ans.forEach(function(n){ n.onfinish = null; n.finish(); }); v.fin = true; recoge(); restos.slice().forEach(quita); }
+  aire.forEach(function(h){ h.ans.forEach(function(n){ n.updatePlaybackRate(1.5); }); });
+  var t = tanda(x, y, s), n = t.length, tapa = x === 0;
+  pos = b;
+  t.forEach(function(q, i){                     /* la primera sale ya, que estaba hecha; las demás se hacen mientras esa vuela */
+    var p = { ya:function(){ saldran.splice(saldran.indexOf(p), 1); clearTimeout(p.reloj); lanza(q.x, q.y, s, { primera:i === 0, pega:q.pega, bajo:n - 1 - i, fondo:q.j === n - 1, frente:q.j === 0, dura:movil ? (tapa && n === 1 ? 800 : 640) : tapa && n === 1 ? 1000 : n > 1 ? 840 : 900 }); bases(); viste(); } };
+    saldran.push(p); if (i) p.reloj = setTimeout(p.ya, i * (movil ? 70 : 90)); else p.ya();
+  });
+  var tu = turno; setTimeout(function(){ if (tu === turno && aire.length) { if (movil) pliego('d', b, true); else { pliego('i', b || -1, true); pliego('d', b ? b + 1 : 0, true); } } }, 330);   /* la página de destino, a punto para cuando se pose */
 }
-function asienta(){ if (vuelo) { vuelo.an.onfinish = null; vuelo.an.cancel(); vuelo = null; libro.classList.remove('pasando', 'abriendo'); quieta(); } }
+function adelanta(b){                           /* el ratón está encima de una pestaña o de un enlace: se prepara el salto por si acaso */
+  if (!anima || movil || aire.length || restos.length) return; b = izq(b); if (b === pos || b < 1) return;
+  var ad = b > pos, u = tanda(ad ? pos : b, ad ? b : pos, ad ? 1 : -1).pop(), k = u.x + '>' + u.y + u.pega;
+  ocioso(function(){ if (aire.length || restos.length || listas[k]) return; Object.keys(listas).forEach(function(v){ if (listas[v].salto) { listas[v].raiz.remove(); delete listas[v]; } }); listas[k] = fabrica(u.x, u.y, u.pega); listas[k].salto = true; listas[k].raiz.classList.add('fuera'); pliego('d', ad ? b + 1 : pos + 1, true); if (!ad) pliego('i', b, true); });
+}
 
 function ir(i, seco){
-  asienta(); i = Math.max(0, Math.min(i, hojas.length - 1)); if (!movil && i) i = izq(i);
+  i = Math.max(0, Math.min(i, hojas.length - 1)); if (!movil && i) i = izq(i);
   if (i === pos && !seco) return;
   if (anima && !seco) pasa(pos, i); else { pos = i; quieta(); }
   var d = '#' + hojas[pos].id; if (location.hash !== d) history.replaceState(null, '', d);
@@ -297,27 +420,61 @@ $('buscar').onclick = function(){ $('d-buscar').showModal(); $('q').select(); };
 $('q').oninput = lista; $('q').onkeydown = function(e){ if (e.key === 'Escape') { e.preventDefault(); $('d-buscar').close(); } if (e.key === 'Enter') { e.preventDefault(); var a = $('q-lista').querySelector('a'); if (a) a.click(); } };
 document.addEventListener('click', function(e){
   if (e.target.tagName === 'DIALOG') { e.target.close(); return; }
-  if (e.target.closest('[data-anima]')) { anima = !anima; try { localStorage.setItem('cuaderno-animacion', anima ? 'si' : 'no'); } catch (x) {} document.body.classList.toggle('sin-mov', !anima); asienta(); quieta(); var bo = libro.querySelector('[data-anima]'); if (bo) bo.focus(); return; }
+  if (e.target.closest('[data-anima]')) { anima = !anima; try { localStorage.setItem('cuaderno-animacion', anima ? 'si' : 'no'); } catch (x) {} document.body.classList.toggle('sin-mov', !anima); quieta(true); var bo = libro.querySelector('[data-anima]'); if (bo) bo.focus(); return; }
   var re = e.target.closest('.resp'); if (re) { re.setAttribute('aria-expanded', re.classList.toggle('ver')); return; }
   var t = e.target.closest('[data-ir],[data-id],a[href^="#"]'); if (!t) return;
   e.preventDefault(); document.querySelectorAll('dialog[open]').forEach(function(d){ d.close(); });
   ir(t.dataset.ir ? +t.dataset.ir : busca(t.dataset.id || t.getAttribute('href').slice(1)));
 });
+document.addEventListener('pointerover', function(e){ if (e.pointerType !== 'mouse') return; var t = e.target.closest('.pes[data-id],a[href^="#"]'); if (t) adelanta(busca(t.dataset.id || t.getAttribute('href').slice(1))); });
 document.addEventListener('keydown', function(e){
-  if (document.querySelector('dialog[open]')) return;
+  if (document.querySelector('dialog[open]') || e.repeat && aire.length > 2) return;
   if (e.key === 'ArrowRight' || e.key === 'PageDown') paso(1); else if (e.key === 'ArrowLeft' || e.key === 'PageUp') paso(-1); else if (e.key === 'Home') ir(0);
 });
-var x0 = null, y0 = 0;
-mesa.addEventListener('touchstart', function(e){ x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive:true });
-mesa.addEventListener('touchend', function(e){ if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6) paso(dx < 0 ? 1 : -1); });
+/* en pantallas táctiles la hoja sigue al dedo; al soltarla termina de pasar o vuelve a su sitio */
+var x0 = null, y0 = 0, dedo = null;
+function hora(v){                               /* en qué momento de la animación el papel lleva recorrida la parte v */
+  var a = 0, b = 1, m, f = function(t, p, q){ return 3 * (1 - t) * (1 - t) * t * p + 3 * (1 - t) * t * t * q + t * t * t; };
+  for (var i = 0; i < 22; i++) { m = (a + b) / 2; if (f(m, CURVA[1], CURVA[3]) < v) a = m; else b = m; }
+  return f(m, CURVA[0], CURVA[2]);
+}
+function lleva(dx){                             /* el borde de la hoja va debajo del dedo */
+  var r = Math.max(0, Math.min(1, -dx * dedo.s / (libro.clientWidth * .86))), g = Math.acos(dedo.s > 0 ? 1 - r : r) * 180 / Math.PI / 97, t = hora(Math.min(1, dedo.s > 0 ? g : 1 - g));
+  dedo.r = r; dedo.h.ans.forEach(function(a){ a.currentTime = Math.min(.985, t) * dedo.dura; });
+}
+mesa.addEventListener('touchstart', function(e){ if (dedo) return; x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive:true });
+mesa.addEventListener('touchmove', function(e){
+  if (x0 === null) return;
+  var t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+  if (e.touches.length > 1 && !dedo) { x0 = null; return; }
+  if (!dedo) {
+    if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+    if (Math.abs(dy) > Math.abs(dx)) { x0 = null; return; }                /* está leyendo hacia abajo */
+    var s = dx < 0 ? 1 : -1, a = pos; if (!movil || !anima || aire.length || pos + s < 0 || pos + s >= hojas.length) return;
+    ir(pos + s); var h = aire[0]; h.ans.forEach(function(n){ n.pause(); }); x0 = t.clientX; dx = 0;
+    dedo = { h:h, s:s, de:a, dura:h.ans[0].effect.getTiming().duration, x:t.clientX, t:e.timeStamp, v:0 };
+  }
+  var dt = e.timeStamp - dedo.t; if (dt > 0) { dedo.v = dedo.v * .5 + (t.clientX - dedo.x) / dt * .5; dedo.x = t.clientX; dedo.t = e.timeStamp; }
+  lleva(dx);
+}, { passive:true });
+function suelta(e){
+  if (dedo) {
+    var d = dedo, v = -d.v * d.s; dedo = null; x0 = null;
+    if (e.type !== 'touchcancel' && (v > .25 || d.r > .32 && v > -.25)) d.h.ans.forEach(function(n){ n.play(); }); else ir(d.de);
+    return;
+  }
+  if (x0 === null || e.type === 'touchcancel') { x0 = null; return; }
+  var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6) paso(dx < 0 ? 1 : -1);
+}
+mesa.addEventListener('touchend', suelta); mesa.addEventListener('touchcancel', suelta);
 addEventListener('hashchange', function(){ ir(busca(location.hash.slice(1))); });
 var rel; addEventListener('resize', function(){ clearTimeout(rel); rel = setTimeout(function(){
   if (!hojas.length) return;                    /* aún no ha arrancado */
-  asienta(); var id = hojas[pos].id; if (mide()) { compone(); pos = busca(id); if (!movil && pos) pos = izq(pos); quieta(); } }, 120); });
+  var id = hojas[pos].id, cambia = mide(); if (cambia) { compone(); pos = busca(id); if (!movil && pos) pos = izq(pos); } if (cambia || movil) quieta(true); }, 120); });
 
 (function(){ var c = $('ascuas'), s = ''; for (var i = 0; i < 16; i++) s += '<i style="left:' + (45 + Math.random() * 55).toFixed(1) + '%;animation-duration:' + (9 + Math.random() * 12).toFixed(1) + 's;animation-delay:-' + (Math.random() * 20).toFixed(1) + 's;--dx:' + (-140 + Math.random() * 160).toFixed(0) + 'px"></i>'; c.innerHTML = s; })();
 
-function empieza(){ document.body.classList.toggle('sin-mov', !anima); mide(); compone(); pos = busca(location.hash.slice(1)); if (!movil && pos) pos = izq(pos); quieta(); document.body.classList.add('listo'); document.dispatchEvent(new Event('cuaderno-listo')); }
+function empieza(){ document.body.classList.toggle('sin-mov', !anima); mide(); compone(); pos = busca(location.hash.slice(1)); if (!movil && pos) pos = izq(pos); quieta(true); document.body.classList.add('listo'); document.dispatchEvent(new Event('cuaderno-listo')); }
 var F = ['20px Fondamento', 'italic 20px Fondamento', '500 20px Caveat', '700 20px Caveat'].map(function(f){ return document.fonts.load(f, 'aá¿'); });
 Promise.race([Promise.all(F), new Promise(function(r){ setTimeout(r, 3000); })]).then(empieza, empieza);
 window.__libro = { hojas:function(){ return hojas; }, ir:function(i){ ir(i, true); }, pos:function(){ return pos; } };
