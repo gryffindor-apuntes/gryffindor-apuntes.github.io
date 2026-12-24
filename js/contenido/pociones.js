@@ -1,6 +1,6 @@
 /* Pociones. */
 
-asignatura({ id:'pociones', nombre:'Pociones', color:'#5f2a66' });
+asignatura({ id:'pociones', breve:'Poc', nombre:'Pociones', color:'#5f2a66' });
 
 leccion('pociones', {
   n:1, titulo:'El arte de preparar pociones',

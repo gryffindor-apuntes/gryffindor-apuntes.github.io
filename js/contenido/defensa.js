@@ -1,6 +1,6 @@
 /* Defensa contra las Artes Oscuras. */
 
-asignatura({ id:'defensa', nombre:'Defensa contra las Artes Oscuras', corto:'Defensa', color:'#7d5a0c' });
+asignatura({ id:'defensa', breve:'Def', nombre:'Defensa contra las Artes Oscuras', corto:'Defensa', color:'#7d5a0c' });
 
 leccion('defensa', {
   n:1, titulo:'Introducción a las Artes Oscuras',

@@ -1,6 +1,6 @@
 /* Astronomía. */
 
-asignatura({ id:'astronomia', nombre:'Astronomía', color:'#24407a', cinta:'#b4c3dc' });
+asignatura({ id:'astronomia', breve:'Astro', nombre:'Astronomía', color:'#24407a', cinta:'#b4c3dc' });
 
 leccion('astronomia', {
   n:1, titulo:'El cielo y la magia',

@@ -1,6 +1,6 @@
 /* Historia de la Magia. */
 
-asignatura({ id:'historia', nombre:'Historia de la Magia', corto:'Historia', color:'#6b4427' });
+asignatura({ id:'historia', breve:'Hist', nombre:'Historia de la Magia', corto:'Historia', color:'#6b4427' });
 
 leccion('historia', {
   n:1, titulo:'Teorías del origen de la magia',

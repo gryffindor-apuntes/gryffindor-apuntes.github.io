@@ -6,6 +6,15 @@ Apuntes de clase de Hogwarts en forma de cuaderno que pasa las hojas: Encantamie
 
 Es una web estática: no hay que instalar ni compilar nada. Para verla en el ordenador, abre `index.html` con el navegador.
 
+Además de leer, se puede:
+
+- **Pasar las hojas a mano**, cogiéndolas por una esquina o por el borde. En el móvil, deslizando el dedo.
+- **Marcar hojas** con una cinta y seguir por donde se dejó la lectura.
+- **Ver un dibujo en grande** al tocarlo.
+- **Apagar la luz** con el botón de la luna o escribiendo «nox». Con «lumos» vuelve.
+- **Estudiar**: examen con nota, tarjetas de hechizos, gestos de varita y puntos para la casa.
+- **Descargar cada lección en PDF**, desde el menú de los tres puntos.
+
 ## Añadir una lección
 
 Hay un archivo por asignatura en `js/contenido/`: `pociones.js`, `herbologia.js`… Copia una lección y cambia el texto:
@@ -28,7 +37,21 @@ leccion('pociones', {
   ] });
 ```
 
-El índice, los números de página, el buscador y el reparto en hojas se hacen solos. La lista de hechizos del final está en `js/contenido/hechizos.js`.
+El índice, los números de página, el buscador y el reparto en hojas se hacen solos. Quedan tres cosas a mano:
+
+1. Las preguntas del examen, en `js/preguntas.js`. Una lección sin preguntas no sale en el examen.
+2. El PDF: `python herramientas/pdf.py pociones-4`. Hay que repetirlo cada vez que cambie el texto de una lección.
+3. Si trae hechizos nuevos, la lista de `js/contenido/hechizos.js`. Para que también salga en la varita, dibuja su gesto en `GESTOS`, en `js/estudio.js`.
+
+Cada pregunta del examen es una línea:
+
+```js
+'pociones-4': [
+  ['Título del apartado', '¿Pregunta?', 'Respuesta correcta', ['Falsa', 'Falsa', 'Falsa'], 'Una frase que lo explica.'],
+]
+```
+
+El título del apartado tiene que ser igual que en la lección: de ahí sale el enlace «Ver en los apuntes».
 
 Si cambias un archivo de `js/` o `css/`, sube el número `?v=` de su línea en `index.html`. Así los navegadores no se quedan con la versión anterior.
 
@@ -47,7 +70,30 @@ Si cambias un archivo de `js/` o `css/`, sube el número `?v=` de su línea en `
 | `mas:true` en un apartado | Sello «Ampliación»: no se ha dado en clase |
 | `repaso([['pregunta', 'respuesta'], …])` | Preguntas con la respuesta tapada |
 
-Un dibujo nuevo va en `img/dib/` como `.webp` con fondo transparente, y su ancho y alto se apuntan en `js/medidas.js`.
+## Dibujos
+
+Un dibujo nuevo va en `img/dib/` como `.webp` con fondo transparente, y su ancho y alto se apuntan en `js/medidas.js`. Con eso basta. Lo demás es opcional:
+
+- **Versión grande**, para cuando se toca: `img/gran/` con el mismo nombre, y el nombre apuntado en `js/grandes.js`.
+- **Que se mueva** (llamas, alas, humo, chispas): se describe en `herramientas/vida.py` y se ejecuta. El programa recorta las piezas a `img/vivo/` y escribe `js/vida.js`.
+
+## Qué hace cada archivo
+
+| Archivo | Qué hace |
+| --- | --- |
+| `js/libro.js` | El cuaderno: reparte el texto en hojas y las pasa. Los demás escuchan sus avisos (`cuaderno-quieto`, `cuaderno-vuela`…) |
+| `js/pliegue.js` | La hoja cogida a mano y la esquina que se levanta |
+| `js/papel.js` | El sonido del papel, hecho por el navegador |
+| `js/vivo.js` | El movimiento de los dibujos |
+| `js/nox.js` | La luz de la sala |
+| `js/marcas.js` | Las cintas y «Seguir por donde ibas» |
+| `js/lupa.js` | Los dibujos en grande |
+| `js/menu.js` | El menú de los tres puntos y las notas de abajo |
+| `js/puntos.js` | Los puntos. Cada acierto cuenta una vez al día |
+| `js/estudio.js` | Examen, tarjetas, varita y reloj de rubíes. Se descarga al abrir «Estudiar» |
+| `js/lumos.js` | La entrada a oscuras y la música |
+
+Las marcas, los puntos y los ajustes se guardan en el navegador de cada persona. La página no envía datos a ningún sitio.
 
 ## La entrada y la música
 

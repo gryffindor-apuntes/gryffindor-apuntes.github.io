@@ -1,6 +1,6 @@
 /* Encantamientos. Cómo se escribe una lección: mira el README. */
 
-asignatura({ id:'encantamientos', nombre:'Encantamientos', color:'#8c1f2b' });
+asignatura({ id:'encantamientos', breve:'Enc', nombre:'Encantamientos', color:'#8c1f2b' });
 
 leccion('encantamientos', {
   n:1, titulo:'Introducción a la magia y al lanzamiento de hechizos',

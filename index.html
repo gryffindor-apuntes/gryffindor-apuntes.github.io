@@ -17,7 +17,7 @@
 <link rel="icon" href="img/icono.png">
 <link rel="preload" href="fonts/fondamento-normal-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/caveat.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/libro.css?v=7">
+<link rel="stylesheet" href="css/libro.css?v=8">
 <script>/* a oscuras desde el primer instante; al recargar una hoja ya abierta, no */
 (function(d,h,v){try{v=sessionStorage.getItem('cuaderno-dentro')}catch(e){}if(!v||!h||h==='#portada')d.classList.add('noche');addEventListener('load',function(){if(!window.Lumos)d.classList.remove('noche')})})(document.documentElement,location.hash)</script>
 </head>
@@ -25,13 +25,18 @@
 <div class="ambiente" aria-hidden="true"><i class="fuego"></i><i class="vela"></i><i class="borde"></i><div id="ascuas"></div></div>
 
 <div class="app">
+  <nav id="pesm" aria-label="Asignaturas"></nav>
   <main id="mesa"><div id="libro"></div></main>
-  <nav class="barra" aria-label="Pasar página">
+  <nav class="barra" aria-label="Moverse por el cuaderno">
     <button type="button" id="antes"><span class="fl" aria-hidden="true">‹</span><span class="tx">Anterior</span></button>
-    <button type="button" id="indice">Índice</button>
-    <button type="button" id="buscar">Buscar</button>
+    <button type="button" id="indice"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 6H20M9.500 12H20M9.500 18H20M4.500 6h.01M4.500 12h.01M4.500 18h.01"/></svg><span>Índice</span></button>
+    <button type="button" id="buscar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.500" cy="10.500" r="6.300"/><path d="M15.300 15.300L20.500 20.500"/></svg><span>Buscar</span></button>
+    <button type="button" id="marcar" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path class="cin" d="M7 3.500h10v17l-5-4-5 4z"/></svg><span>Marcar</span></button>
     <span id="cuenta" aria-live="polite"></span>
-    <button type="button" id="musica" aria-label="Música de fondo" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 18V5.500l11-2.300v12.300" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.300" cy="18" rx="3.100" ry="2.500" fill="currentColor"/><ellipse cx="17.300" cy="15.600" rx="3.100" ry="2.500" fill="currentColor"/><path class="no" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button type="button" id="estudiar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.500L14 10.500"/><path d="M17 2.500l1.200 3.300 3.300 1.200-3.300 1.200L17 11.500l-1.200-3.300L12.500 7l3.300-1.200z"/><path d="M8 4v3M6.500 5.500h3M19 15v3M17.500 16.500h3"/></svg><span>Estudiar</span></button>
+    <button type="button" id="nox" class="ic" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><g class="luna"><path d="M19.500 14.200A8 8 0 1 1 10 4.500a6.400 6.400 0 0 0 9.500 9.700z"/></g><g class="chis"><path d="M4 20.500L12.500 12"/><path d="M15.500 3v4M15.500 11v2M11 8.500h2.500M18 8.500h3M12.500 5.500l1.300 1.300M18.500 5.500l-1.300 1.300"/></g></svg></button>
+    <button type="button" id="musica" class="ic" aria-label="Música de fondo" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 18V5.500l11-2.300v12.300" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.300" cy="18" rx="3.100" ry="2.500" fill="currentColor"/><ellipse cx="17.300" cy="15.600" rx="3.100" ry="2.500" fill="currentColor"/><path class="no" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button type="button" id="mas" class="ic" aria-label="Más opciones" title="Más opciones" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="M5.500 12h.01M12 12h.01M18.500 12h.01" stroke-width="3.200"/></svg><span>Más</span></button>
     <button type="button" id="despues"><span class="tx">Siguiente</span><span class="fl" aria-hidden="true">›</span></button>
   </nav>
 </div>
@@ -40,6 +45,32 @@
   <form method="dialog"><label for="q">Buscar en el cuaderno</label><div><input id="q" type="search" autocomplete="off" placeholder="mandrágora, albedo, Levioso…"><button type="submit">Cerrar</button></div></form>
   <p id="q-nada"></p><ol id="q-lista"></ol>
 </dialog>
+
+<dialog id="d-menu" aria-label="Más opciones">
+  <button type="button" role="switch" data-op="nox"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><g class="luna"><path d="M19.500 14.200A8 8 0 1 1 10 4.500a6.400 6.400 0 0 0 9.500 9.700z"/></g><g class="chis"><path d="M4 20.500L12.500 12"/><path d="M15.500 3v4M15.500 11v2M11 8.500h2.500M18 8.500h3M12.500 5.500l1.300 1.300M18.500 5.500l-1.300 1.300"/></g></svg><span>Nox <small>apaga la luz de la sala</small></span><i></i></button>
+  <button type="button" role="switch" data-op="musica"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 18V5.500l11-2.300v12.300" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.300" cy="18" rx="3.100" ry="2.500" fill="currentColor"/><ellipse cx="17.300" cy="15.600" rx="3.100" ry="2.500" fill="currentColor"/><path class="no" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Música de fondo</span><i></i></button>
+  <button type="button" role="switch" data-op="papel"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.500h9.500L19 9v10.500H5z"/><path d="M14.500 4.500V9H19"/><path d="M8 13c1.300-1.400 2.700 1.400 4 0s2.700 1.400 4 0"/></svg><span>Sonido de las hojas</span><i></i></button>
+  <button type="button" role="switch" data-op="anima"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.500L14 10.500"/><path d="M17 2.500l1.200 3.300 3.300 1.200-3.300 1.200L17 11.500l-1.200-3.300L12.500 7l3.300-1.200z"/></svg><span>Animaciones</span><i></i></button>
+  <button type="button" data-abre="marcas"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.500h10v17l-5-4-5 4z"/></svg><span>Mis marcapáginas</span><b id="m-cuantos"></b></button>
+  <button type="button" data-abre="pdf"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.500v11.500M7 10.500l5 5 5-5M4.500 20.500h15"/></svg><span>Descargar en PDF</span></button>
+</dialog>
+
+<dialog id="d-marcas" class="papel" aria-label="Mis marcapáginas">
+  <form method="dialog"><h2>Mis marcapáginas</h2><button type="submit">Cerrar</button></form>
+  <p id="m-nada">Todavía no hay ninguna hoja marcada. Pulsa «Marcar» en la que quieras guardar y aparecerá aquí.</p><ol id="m-lista"></ol>
+</dialog>
+
+<dialog id="d-pdf" class="papel" aria-label="Descargar en PDF">
+  <form method="dialog"><h2>Descargar en PDF</h2><button type="submit">Cerrar</button></form>
+  <p>En A4 y sobre blanco, para imprimir. El repaso lleva renglones para contestar.</p><div id="p-lista"></div>
+</dialog>
+
+<dialog id="d-lupa" aria-label="Dibujo en grande"><div class="cuadro"></div><p></p></dialog>
+
+<div id="nota" role="status"><span></span><button type="button" hidden></button></div>
+
+<div id="oscuro" aria-hidden="true" hidden><i></i></div>
+<p id="palabra" aria-hidden="true"></p>
 
 <div id="noche">
   <canvas aria-hidden="true"></canvas>
@@ -50,17 +81,27 @@
 <i id="destello" aria-hidden="true"><b></b></i>
 
 <noscript><style>#noche{display:none!important}</style><p class="sinjs">Este cuaderno necesita JavaScript para pasar las hojas.</p></noscript>
-<script src="js/medidas.js?v=7"></script>
-<script src="js/piezas.js?v=7"></script>
-<script src="js/contenido/encantamientos.js?v=7"></script>
-<script src="js/contenido/transformaciones.js?v=7"></script>
-<script src="js/contenido/pociones.js?v=7"></script>
-<script src="js/contenido/herbologia.js?v=7"></script>
-<script src="js/contenido/defensa.js?v=7"></script>
-<script src="js/contenido/astronomia.js?v=7"></script>
-<script src="js/contenido/historia.js?v=7"></script>
-<script src="js/contenido/hechizos.js?v=7"></script>
-<script src="js/lumos.js?v=7"></script>
-<script src="js/libro.js?v=7"></script>
+<script src="js/medidas.js?v=8"></script>
+<script src="js/piezas.js?v=8"></script>
+<script src="js/contenido/encantamientos.js?v=8"></script>
+<script src="js/contenido/transformaciones.js?v=8"></script>
+<script src="js/contenido/pociones.js?v=8"></script>
+<script src="js/contenido/herbologia.js?v=8"></script>
+<script src="js/contenido/defensa.js?v=8"></script>
+<script src="js/contenido/astronomia.js?v=8"></script>
+<script src="js/contenido/historia.js?v=8"></script>
+<script src="js/contenido/hechizos.js?v=8"></script>
+<script src="js/lumos.js?v=8"></script>
+<script src="js/papel.js?v=8"></script>
+<script src="js/vida.js?v=8"></script>
+<script src="js/vivo.js?v=8"></script>
+<script src="js/pliegue.js?v=8"></script>
+<script src="js/nox.js?v=8"></script>
+<script src="js/menu.js?v=8"></script>
+<script src="js/puntos.js?v=8"></script>
+<script src="js/marcas.js?v=8"></script>
+<script src="js/grandes.js?v=8"></script>
+<script src="js/lupa.js?v=8"></script>
+<script src="js/libro.js?v=8"></script>
 </body>
 </html>

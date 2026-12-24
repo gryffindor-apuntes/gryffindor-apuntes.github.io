@@ -1,6 +1,6 @@
 /* Transformaciones. */
 
-asignatura({ id:'transformaciones', nombre:'Transformaciones', color:'#9a4312' });
+asignatura({ id:'transformaciones', breve:'Trans', nombre:'Transformaciones', color:'#9a4312' });
 
 leccion('transformaciones', {
   n:1, titulo:'Pilares, fórmula y peligros de la Transfiguración',

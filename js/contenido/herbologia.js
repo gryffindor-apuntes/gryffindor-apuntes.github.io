@@ -1,6 +1,6 @@
 /* Herbología. */
 
-asignatura({ id:'herbologia', nombre:'Herbología', color:'#4b5f1d' });
+asignatura({ id:'herbologia', breve:'Herb', nombre:'Herbología', color:'#4b5f1d' });
 
 leccion('herbologia', {
   n:1, titulo:'Introducción a la Herbología',

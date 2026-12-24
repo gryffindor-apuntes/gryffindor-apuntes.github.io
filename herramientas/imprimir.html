@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- Una lección en A4, sobre blanco, para sacarla en PDF. La abre herramientas/pdf.py con ?l=pociones-1 -->
+<meta charset="utf-8">
+<base href="../">
+<title>Apuntes · Gryffindor</title>
+<link rel="stylesheet" href="css/libro.css">
+<style>
+:root{color-scheme:light}html,body{height:auto;overflow:visible;background:#fff;color:var(--tinta)}
+.hoja{width:auto;height:auto;overflow:visible;background:none;font-size:15.500px;line-height:1.36}.hoja::before{display:none}
+.hoja .caja{position:static!important}.cab .esc{width:78px;rotate:none}.cab h2{font-size:46px}.lec{margin:12px 0 6px!important;font-size:19px;text-align:left}.lec span{display:inline-block}
+.tema{margin-top:15px}.tema h3{break-after:avoid;margin-bottom:9px;font-size:21px}.tema h3 span{rotate:none;margin-left:-4px}.tema h3.menor{font-size:20px}.hoja h4{font-size:18px}
+.tema>*{break-inside:avoid}.hoja .tema>*+*{margin-top:8px}.hoja .tema>h3+*{margin-top:0}.tema>ul,.tema>ol,.tema>.mano{break-inside:auto}li{break-inside:avoid}.tema>p:has(+ul),.tema>p:has(+ol),.tema>.sub{break-after:avoid}p{orphans:3;widows:3}
+/* la tinta justa: recuadros con borde y sin fondo */
+.ficha{background:none}.prestado{rotate:none;margin-left:4px;background:none;border:1.400px dashed #b0803a;border-radius:6px;box-shadow:none;font-size:18px}.prestado::before{display:none}.prestado .de{font-size:17px}
+.lacre{box-shadow:none;background:#a01c27}.mano{font-size:20px}.hoja figcaption{font-size:17px}.hoja table{font-size:15px}.hoja th{font-size:16.500px}.hoja table tr{break-inside:avoid}.pregunta{font-size:20px}.sello{font-size:14.500px;rotate:none}.b a::after,.tema a::after{content:none!important}.tema a{color:inherit;text-decoration:none}.ecuacion{font-size:24px}
+.lado{gap:22px}.con{gap:20px}.angulo,.ph{max-width:470px}.remate{display:none}
+/* repaso: entero en una página, con renglones para contestar y las soluciones boca abajo */
+.tema:has(.repaso){break-inside:avoid}.repaso li+li{margin-top:9px!important}.repaso i{display:block;height:25px;border-bottom:1px solid #b9a58c}.repaso.largo i{height:21px}.repaso.largo li+li{margin-top:5px!important}
+.hoja .tema>.sol{margin-top:26px;padding-top:12px;border-top:2px solid var(--acc);break-inside:avoid}.sol h4{margin-bottom:8px}.sol ol{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;font-size:13.500px;line-height:1.3;rotate:180deg}.sol li+li{margin-top:0!important}
+</style>
+<script src="js/medidas.js"></script>
+<script src="js/piezas.js"></script>
+<script>
+function repaso(l){ return '<p class="sub">Contesta en los renglones. Las soluciones están abajo, del revés.</p><ol class="repaso' + (l.length > 9 ? ' largo' : '') + '">' + l.map(function(x){ return '<li><p>' + x[0] + '</p>' + (x[1].replace(/<[^>]+>/g, '').length > 78 ? '<i></i>' : '') + '<i></i></li>'; }).join('') + '</ol><div class="sol"><h4>Soluciones: dale la vuelta a la hoja</h4><ol' + (l.length > 9 ? ' class="largo"' : '') + '>' + l.map(function(x){ return '<li>' + x[1] + '</li>'; }).join('') + '</ol></div>'; }
+</script>
+<script src="js/contenido/encantamientos.js"></script>
+<script src="js/contenido/transformaciones.js"></script>
+<script src="js/contenido/pociones.js"></script>
+<script src="js/contenido/herbologia.js"></script>
+<script src="js/contenido/defensa.js"></script>
+<script src="js/contenido/astronomia.js"></script>
+<script src="js/contenido/historia.js"></script>
+</head>
+<body>
+<script>
+(function(){
+  var id = new URLSearchParams(location.search).get('l'), a, l;
+  CUADERNO.forEach(function(x){ x.lecciones.forEach(function(y){ if (x.id + '-' + y.n === id) { a = x; l = y; } }); });
+  document.title = l ? a.nombre + ' · Lección ' + l.n + ' · ' + l.titulo : 'Apuntes · Gryffindor';
+  window.LECCIONES = [].concat.apply([], CUADERNO.map(function(x){ return x.lecciones.map(function(y){ return x.id + '-' + y.n; }); })); if (!l) return;
+  function cinta(c){ var s = document.createElement('style'); s.textContent = '.hoja{--acc:' + a.color + '}.hoja h3 span,.lec span{padding:3px 14px 4px!important;border:0!important;border-left:5px solid var(--acc)!important;background:color-mix(in srgb,var(--acc) 12%,#fff)}.hoja h3.menor span{padding:0 0 2px!important;border-left:0!important;border-bottom:2px solid var(--acc)!important;border-radius:0;background:none}' +
+    '@page{size:A4;margin:15mm 17mm 18mm;@bottom-left{content:"' + a.corto + ' · Lección ' + l.n + '";font:italic 11px Fondamento,serif;color:#6a4c36}@bottom-center{content:"gryffindor-apuntes.github.io";font:italic 11px Fondamento,serif;color:#6a4c36}@bottom-right{content:counter(page) " de " counter(pages);font:italic 11px Fondamento,serif;color:#6a4c36}}'; document.head.appendChild(s); }
+  cinta();
+  var h = '<header class="cab">' + dib('escudo', 78) + '<div><h2' + (a.nombre.length > 24 ? ' class="largo"' : '') + '>' + a.nombre + '</h2><p class="autor">Hogwarts · Gryffindor</p></div></header><p class="lec"><span>Lección ' + l.n + ' · ' + l.titulo + '</span></p>' +
+    l.temas.map(function(t){ return '<section class="tema"><h3 class="' + (t.menor ? 'menor' : '') + (t.mas ? ' con-sello' : '') + '"><span>' + t.t + '</span>' + (t.mas ? SELLO : '') + '</h3>' + (t.mano ? '<div class="mano">' + t.h + '</div>' : t.h) + '</section>'; }).join('');
+  var n = document.createElement('article'); n.className = 'hoja a-' + a.id; n.innerHTML = '<div class="caja">' + h + '</div>'; n.querySelectorAll('.tema>*').forEach(function(e){ if (/:$/.test(e.textContent.trim())) e.style.breakAfter = 'avoid'; }); document.body.appendChild(n);
+})();
+</script>
+</body>
+</html>

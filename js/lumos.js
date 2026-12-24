@@ -137,7 +137,7 @@ function empieza(){
   prepara(); mide(); mx = x = innerWidth * (innerWidth > 700 ? .5 : .42); my = y = innerHeight * .40; app.inert = true;
   addEventListener('resize', function(){ if (activa) mide(); });
   noche.addEventListener('pointermove', function(e){ mx = e.clientX; my = e.clientY - (e.pointerType === 'mouse' ? 0 : 60); });
-  noche.addEventListener('click', function(e){ if (e.target.id === 'callado') { quiere = false; apunta(local, 'cuaderno-musica', 'no'); } if (fase === 'espera') enciende(); else salta(); });
+  noche.addEventListener('click', function(e){ if (e.target.id === 'callado') { quiere = false; apunta(local, 'cuaderno-musica', 'no'); if (window.Papel) Papel.estrena(false); } if (fase === 'espera') enciende(); else salta(); });
   addEventListener('keydown', tecla, true);
   mano.src = 'img/mano-lumos.webp'; mano.onload = function(){ mano.classList.add('ver'); };
   requestAnimationFrame(cuadro);
