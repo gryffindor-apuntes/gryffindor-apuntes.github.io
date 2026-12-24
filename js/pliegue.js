@@ -1,13 +1,15 @@
 /* La hoja, a mano: la esquina se levanta al acercar el ratón, y se puede coger por ella o por el borde y llevarla al otro lado.
-   El papel se dobla por una recta, la que queda a medio camino entre el punto agarrado y el sitio donde está el ratón.
-   Lo que pasa de esa recta se recorta de la hoja y se ve reflejado al otro lado, con el dorso hacia arriba.
+   El papel lo pinta js/hoja.js; aquí solo se decide dónde está la mano. Si el navegador no puede con él (Hoja.no), la hoja se dobla
+   en plano: por la recta que queda a medio camino entre el punto agarrado y el ratón. Lo que pasa de esa recta se recorta de la hoja
+   y se ve reflejado al otro lado, con el dorso hacia arriba.
    Medidas: x va del lomo hacia fuera e y de arriba abajo, igual para las dos páginas; s es 1 en la derecha y -1 en la izquierda. */
 (function(){
 'use strict';
 var C, W, H, FUERA = 62;                        /* FUERA: lo que asoman las pestañas por el borde */
-var p = null, solapas = {}, caida = null, reloj = 0, antes = 0;
+var p = null, solapas = {}, caida = null, reloj = 0, antes = 0, pulsa = null;
 
 function puede(s){ var i = C.pos(); return C.anima() && !C.movil() && C.quieto() && (s > 0 ? i > 0 && i + 2 < C.hojas().length : i > 2); }
+function plano(){ return !window.Hoja || Hoja.no(); }                          /* sin papel de verdad: se dobla en plano */
 function nodo(clase, papa){ var d = document.createElement('div'); d.className = clase; if (papa) papa.appendChild(d); return d; }
 
 /* ---------- La hoja de detrás, pintada de antemano y guardada debajo del libro ---------- */
@@ -45,6 +47,7 @@ function sujeta(q, gy){                         /* el papel no se estira ni se d
   return q;
 }
 function dobla(p){
+  if (p.hoja) { var v = sujeta(p.q, p.g[1]); p.va = (W - v[0]) / (2 * W); Hoja.lleva(p.hoja, v); Hoja.pinta(); return; }
   var s = p.s, g = p.g, q = sujeta(p.q, g[1]), dx = g[0] - q[0], dy = g[1] - q[1], l = Math.max(.01, Math.hypot(dx, dy)), n = [dx / l, dy / l], m = [(g[0] + q[0]) / 2, (g[1] + q[1]) / 2];
   var hoja = marco(0, 0, W + FUERA, H), doblada = recorta(hoja, m, n, 1), va = (W - q[0]) / (2 * W);
   p.va = va; p.frente.style.clipPath = forma(recorta(hoja, m, n, -1), s > 0 ? 0 : W, s);
@@ -76,14 +79,18 @@ function ensaya(){
 /* ---------- Coger, llevar y soltar ---------- */
 function coge(s, gy, modo){                     /* gy: a qué altura del borde se agarra */
   if (p || !puede(s)) return false;
-  var i = C.pos(), lado = s > 0 ? 'd' : 'i', debajo = s > 0 ? i + 3 : i - 2, d = solapa(s); if (!d) return false; d.nodo.style.pointerEvents = 'auto';
+  var i = C.pos(), lado = s > 0 ? 'd' : 'i', debajo = s > 0 ? i + 3 : i - 2, cara = s > 0 ? i + 1 : i, d = null;
+  if (plano()) { d = solapa(s); if (!d) return false; d.nodo.style.pointerEvents = 'auto'; }
+  else if (!Hoja.puede()) return false; else if (!Hoja.tiene(cara)) { Hoja.foto(cara); return false; }
   C.pliego(lado, debajo, true);
   var caja = C.libro.querySelector('.lado-' + lado), lista = C.lista(s > 0 ? i : i > 2 ? i - 2 : 0, s > 0 ? i + 2 : i), pes = cruzan(s);
   p = { s:s, g:[W, gy], q:[W, gy], v:[0, 0], a:[W, gy], modo:modo, dorso:d, frente:caja.querySelector(':scope>.pl:not(.oculta)'), debajo:caja.querySelector(':scope>.pl[data-h="' + debajo + '"]'), lista:lista && lista.raiz, copias:[], va:0, z:0 };
   if (p.lista) p.lista.style.transform = 'translateZ(-9px) rotateY(' + (s > 0 ? '.1' : '-180.1') + 'deg)';   /* la hoja preparada para volar se aparta: ahora por el hueco se ve la siguiente */
   p.debajo.style.transform = 'translateZ(0)'; p.debajo.style.zIndex = -2;      /* a ras de la de encima, pero detrás */
-  pes.forEach(function(j){ var t = pestana(j, s > 0 ? 'de' : 'iz'); p.copias.push(t); p.frente.appendChild(t); });
   if (pes.length) C.libro.querySelectorAll('.pestanas .pes').forEach(function(t, j){ if (pes.indexOf(j) > -1) t.classList.add('volando'); });
+  C.mesa.style.cursor = 'grab';
+  if (!d) { p.hoja = Hoja.nueva({ lado:s, cara:cara, dorso:s > 0 ? i + 2 : i - 1, g:p.g, pes:pes, asoma:C.seccion(s > 0 ? i + 2 : i), dom:p.frente }); return true; }
+  pes.forEach(function(j){ var t = pestana(j, s > 0 ? 'de' : 'iz'); p.copias.push(t); p.frente.appendChild(t); });
   if (!caida) { caida = nodo('caida'); C.libro.insertBefore(caida, C.libro.querySelector('.lomo')); }
   p.caida = caida; p.sombra = caja.querySelector(':scope>.hueco-p'); if (!p.sombra) { p.sombra = nodo('hueco-p', caja); nodo('', p.sombra); }
   p.sombra.style.display = caida.style.display = '';
@@ -91,22 +98,22 @@ function coge(s, gy, modo){                     /* gy: a qué altura del borde s
 }
 function limpia(){                              /* todo como estaba */
   var x = p; p = null; C.cogida = false; cancelAnimationFrame(reloj); reloj = 0; if (!x) return;
-  x.frente.style.clipPath = ''; x.debajo.style.transform = x.debajo.style.zIndex = ''; if (x.lista) x.lista.style.transform = '';
+  x.debajo.style.transform = x.debajo.style.zIndex = ''; if (x.lista) x.lista.style.transform = ''; if (x.hoja) x.hoja.dom = null; x.frente.style.clipPath = '';
   x.copias.forEach(function(t){ t.remove(); }); C.libro.querySelectorAll('.pestanas .volando').forEach(function(t){ t.classList.remove('volando'); });
-  x.sombra.style.display = x.caida.style.display = 'none'; C.libro.classList.remove('plegando'); x.dorso.nodo.classList.remove('cogida');
+  C.libro.classList.remove('plegando'); C.mesa.style.cursor = ''; if (x.dorso) { x.sombra.style.display = x.caida.style.display = 'none'; x.dorso.nodo.classList.remove('cogida'); }
   return x;
 }
-function vuelve(){ var x = limpia(); if (x) guarda(x.dorso); }
-function llega(){                               /* la hoja ya está al otro lado: la de verdad ocupa su sitio debajo y la solapa se retira */
-  var s = p.s, b = C.pos() + 2 * s, x = limpia(), n = x.dorso.nodo;
+function vuelve(){ var x = limpia(); if (x && x.hoja) Hoja.quita(x.hoja); else if (x) guarda(x.dorso); }
+function llega(){                               /* la hoja ya está al otro lado: la de verdad ocupa su sitio debajo y la que ha volado se retira */
+  var s = p.s, b = C.pos() + 2 * s, x = limpia();
   solapas[s] = null; C.aterriza(b);
   var ims = Array.prototype.map.call(C.libro.querySelectorAll('.pl:not(.oculta) img'), function(i){ return i.decode ? i.decode().catch(function(){}) : 0; });
-  Promise.race([Promise.all(ims), new Promise(function(r){ setTimeout(r, 200); })]).then(function(){ requestAnimationFrame(function(){ n.remove(); }); });
+  Promise.race([Promise.all(ims), new Promise(function(r){ setTimeout(r, 200); })]).then(function(){ requestAnimationFrame(function(){ if (x.hoja) Hoja.quita(x.hoja); else x.dorso.nodo.remove(); }); });
 }
 function acaba(suave){                          /* sola hasta el otro lado, con un poco de vuelo */
   var arriba = p.g[1] < H / 2 ? 1 : -1, lejos = Math.hypot(p.q[0] + W, p.q[1] - p.g[1]) / (2 * W);
   p.modo = 'acaba'; p.t = 0; p.suave = suave; p.dura = .34 + .50 * lejos; p.de = p.q.slice(); p.c = [(p.q[0] - W) / 2, (p.q[1] + p.g[1]) / 2 + arriba * 170 * lejos];
-  C.libro.classList.add('plegando'); C.cogida = false; C.avisa('vuela', { orden:0, total:1, hacia:p.s, dura:p.dura * 1000, mano:true }); anda();
+  C.libro.classList.add('plegando'); C.cogida = false; C.avisa('vuela', { orden:0, total:1, hacia:p.s, dura:p.dura * 1000, toca:suave ? .8 : .65, mano:true }); anda();
 }
 function anda(){ if (!reloj) { antes = 0; reloj = requestAnimationFrame(cuadro); } }
 function cuadro(t){
@@ -157,16 +164,19 @@ function baja(e){
   var m = sitio(e), q = esquina(m), cerca = q && q.d < 84 && !(e.target.closest && e.target.closest('.dib') && !borde(m));
   if (!cerca && !borde(m)) return;
   if (p && (p.s !== m.s || p.g[1] !== (q ? q.y : -1))) vuelve();
-  if (!p && !coge(m.s, cerca ? q.y : Math.max(0, Math.min(H, m.y)), 'lleva')) return;
+  if (!p && !coge(m.s, cerca ? q.y : Math.max(0, Math.min(H, m.y)), 'lleva')) {
+    if (!plano() && Hoja.puede() && puede(m.s) && pulsa !== e) { pulsa = e; Hoja.foto(m.s > 0 ? C.pos() + 1 : C.pos()).then(function(){ if (pulsa === e) baja(e); }, function(){}); }     /* aún no está su foto: en cuanto esté */
+    return;
+  }
   p.modo = 'lleva'; p.id = e.pointerId; p.lejos = false; p.punta = !!cerca; p.m0 = [m.x, m.y]; p.mx = m.x; p.ts = p.t0 = e.timeStamp; p.vx = 0; p.resto = cerca ? [p.q[0] - m.x, p.q[1] - m.y] : [W - m.x, 0]; p.a = [m.x + p.resto[0], m.y + p.resto[1]];
-  C.cogida = true; p.dorso.nodo.classList.add('cogida'); try { C.mesa.setPointerCapture(e.pointerId); } catch (x) {}
+  C.cogida = true; C.mesa.style.cursor = 'grabbing'; if (p.dorso) p.dorso.nodo.classList.add('cogida'); try { C.mesa.setPointerCapture(e.pointerId); } catch (x) {}
 }
 function sube(e){
-  if (!p || p.modo !== 'lleva' || e.pointerId !== p.id) return;
+  pulsa = null; if (!p || p.modo !== 'lleva' || e.pointerId !== p.id) return;
   if (e.timeStamp - p.ts > 90) p.vx = 0;          /* se paró antes de soltarla */
   var hecho = e.type === 'pointerup' && (p.lejos ? p.vx < -.7 || p.va > .3 && p.vx < .5 : e.timeStamp - p.t0 < 500), s = p.s;
   C.cogida = e.pointerType === 'touch'; setTimeout(function(){ if (!p || p.modo !== 'lleva') C.cogida = false; }, 0);
-  p.dorso.nodo.classList.remove('cogida');
+  C.mesa.style.cursor = ''; if (p.dorso) p.dorso.nodo.classList.remove('cogida');
   if (hecho && !p.lejos && !p.punta) { vuelve(); C.paso(s); return; }     /* un toque en el borde: pasa la hoja como siempre */
   if (hecho) acaba(!p.lejos); else { p.modo = 'vuelve'; p.a = p.g.slice(); anda(); }
 }
@@ -184,6 +194,6 @@ document.addEventListener('cuaderno-monta', function(){
 });
 document.addEventListener('cuaderno-quieto', function(){ asas.forEach(function(a, k){ a.hidden = !puede(k ? -1 : 1); }); });
 document.addEventListener('cuaderno-vuela', function(e){ if (p && !e.detail.mano) vuelve(); });
-document.addEventListener('cuaderno-ocioso', function(){ if (!C || p) return; ensaya(); [1, -1].forEach(solapa); });
+document.addEventListener('cuaderno-ocioso', function(){ if (C && !p && plano()) { ensaya(); [1, -1].forEach(solapa); } });
 window.Pliegue = { estado:function(){ return p && { modo:p.modo, s:p.s, q:p.q.slice(), va:p.va }; } };
 })();

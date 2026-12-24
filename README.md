@@ -4,7 +4,7 @@ Apuntes de clase de Hogwarts en forma de cuaderno que pasa las hojas: Encantamie
 
 **Ver el cuaderno: <https://gryffindor-apuntes.github.io/>**
 
-Es una web estática: no hay que instalar ni compilar nada. Para verla en el ordenador, abre `index.html` con el navegador.
+Es una web estática: no hay que instalar ni compilar nada. Para verla en el ordenador, abre `index.html` con el navegador. Así, sin servidor, las hojas pasan de una forma más sencilla.
 
 Además de leer, se puede:
 
@@ -82,6 +82,7 @@ Un dibujo nuevo va en `img/dib/` como `.webp` con fondo transparente, y su ancho
 | Archivo | Qué hace |
 | --- | --- |
 | `js/libro.js` | El cuaderno: reparte el texto en hojas y las pasa. Los demás escuchan sus avisos (`cuaderno-quieto`, `cuaderno-vuela`…) |
+| `js/hoja.js` | La hoja que pasa, como papel de verdad: fotografía la página, la enrolla y la pinta con sus sombras |
 | `js/pliegue.js` | La hoja cogida a mano y la esquina que se levanta |
 | `js/papel.js` | El sonido del papel, hecho por el navegador |
 | `js/vivo.js` | El movimiento de los dibujos |

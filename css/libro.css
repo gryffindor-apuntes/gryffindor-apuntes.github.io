@@ -189,6 +189,9 @@ img{display:block}
 .cara.f>.pag::before{content:"";position:absolute;z-index:1;top:0;bottom:0;left:4px;width:17px;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 35%,transparent 70%,rgba(0,0,0,.3)),repeating-linear-gradient(180deg,#8f1d24 0 34px,#d9a53c 34px 50px) 0 -22px/100% calc(100% + 58px)}
 .movil .pag::after,.movil .pag::before,.dura .cara.f>.pag::after,.dura .cara.f>.pag::before{display:none}
 
+/* ---- la hoja de papel (js/hoja.js) ---- */
+#papel{position:absolute;left:0;top:0;z-index:4;display:none;pointer-events:none}
+
 /* ---- la hoja, a mano (js/pliegue.js) ---- */
 .solapa,.caida{position:absolute;left:0;top:0;width:600px;height:770px;transform-origin:0 0}
 .solapa{cursor:grab}.solapa.cogida{cursor:grabbing}.solapa>.pes{transition:none}

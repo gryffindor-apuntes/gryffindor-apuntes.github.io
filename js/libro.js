@@ -172,7 +172,7 @@ function monta(){                               /* lo que no cambia al pasar hoj
 }
 function viste(){
   if (!movil) {
-    libro.classList.toggle('cerrado', pos === 0);
+    libro.classList.toggle('cerrado', pos === 0 && !saldran.length);     /* al cerrarlo de golpe, primero vuelven las hojas y luego la tapa */
     var f = pos / hojas.length; libro.querySelector('.canto.i').style.transform = 'scaleX(' + (.31 + .69 * f).toFixed(3) + ')'; libro.querySelector('.canto.d').style.transform = 'scaleX(' + (1 - .69 * f).toFixed(3) + ')';
     var k = seccion(pos), k0 = aire.length ? seccion(aire[0].x) : k, k1 = aire.length ? ultima().y : pos; k1 = seccion(k1);
     libro.querySelectorAll('.pestanas .pes').forEach(function(p, j){
@@ -225,18 +225,23 @@ function aterriza(b){ pos = b; bases(); viste(); espera(); apunta(); avisa('quie
 var luego, turno = 0, pedidas = {}, listas = {};
 var ocioso = window.requestIdleCallback ? function(f){ requestIdleCallback(f, { timeout:900 }); } : function(f){ setTimeout(f, 50); };
 function espera(){ clearTimeout(luego); luego = setTimeout(prepara, 140); }
+function enRatos(cola, vale){                   /* una cosa cada vez, y solo mientras no haya nada más importante que hacer */
+  ocioso(function(){ if (!vale() || aire.length || restos.length || saldran.length) return; var r = cola.shift()(), mas = function(){ if (cola.length) enRatos(cola, vale); }; if (r && r.then) r.then(mas, mas); else mas(); });
+}
 function prepara(){
-  var t = ++turno, s = movil ? 1 : 2, va = pos ? pos + s : 1, viene = pos > 1 ? pos - s : pos ? 0 : -1, cola = [], claves = {};
+  var t = ++turno, s = movil ? 1 : 2, va = pos ? pos + s : 1, viene = pos > 1 ? pos - s : pos ? 0 : -1, cola = [], claves = {}, conFotos = papel(), tiras = !window.Hoja || Hoja.no();
+  function retrata(x, y, d){ if (conFotos && x > 0 && y < hojas.length) caras(x, y, d, '').forEach(function(i){ cola.push(function(){ return Hoja.foto(i); }); }); }
   if (va < hojas.length) claves[pos + '>' + va] = 1; if (viene > -1) claves[viene + '>' + pos] = 1;
-  Object.keys(listas).forEach(function(k){ if (!claves[k]) { listas[k].raiz.remove(); delete listas[k]; } });
+  Object.keys(listas).forEach(function(k){ if (!claves[k] || !tiras && listas[k].x) { listas[k].raiz.remove(); delete listas[k]; } });
   libro.querySelectorAll('.pl.oculta').forEach(function(w){ if (Math.abs(+w.dataset.h - pos) > 4) w.remove(); });
   if (anima) Object.keys(claves).forEach(function(k){
     var x = +k.split('>')[0], y = +k.split('>')[1];
     cola.push(function(){ if (movil) pliego('d', x === pos ? y : x, true); else { pliego('i', x === pos ? y : x || -1, true); pliego('d', x === pos ? y + 1 : x ? x + 1 : 0, true); } });
-    cola.push(function(){ if (!listas[k]) listas[k] = fabrica(x, y, ''); });
+    if (tiras || !x) cola.push(function(){ if (!listas[k]) listas[k] = fabrica(x, y, ''); }); else retrata(x, y, x === pos ? 1 : -1);
   });
   cola.push(vecinas, function(){ avisa('ocioso'); });
-  (function sigue(){ ocioso(function(){ if (t !== turno || aire.length || restos.length) return; cola.shift()(); if (cola.length) sigue(); }); })();
+  if (anima) { retrata(va, va + s, 1); retrata(viene - s, viene, -1); }      /* y las siguientes, por si pasa dos seguidas */
+  enRatos(cola, function(){ return t === turno; });
 }
 function vecinas(){                             /* trae por adelantado los dibujos de las hojas de al lado */
   (movil ? [1, -1, 2] : [2, 3, 1, -1, -2, 4, 5]).forEach(function(d){
@@ -246,12 +251,18 @@ function vecinas(){                             /* trae por adelantado los dibuj
 }
 
 /* ---------- Paso de hoja ----------
-   Una hoja son varias tiras encadenadas; cada una gira un poco más que la anterior y el papel se curva.
+   La hoja que vuela es papel de verdad (js/hoja.js). La tapa, que es dura, gira entera; y si el navegador no puede con el papel,
+   la hoja se hace con varias tiras encadenadas: cada una gira un poco más que la anterior y así se curva.
    En «aire» están las que vuelan, de la primera a la última del libro. Cada una une el pliego x (su cara) con el pliego y (su dorso):
    si se pulsa deprisa se lanza otra detrás, y si uno se arrepiente la que va por el aire da la vuelta. */
 var anima = true; try { anima = localStorage.getItem('cuaderno-animacion') !== 'no'; } catch (e) {}
 var aire = [], restos = [], saldran = [], CURVA = [.42, .04, .3, 1];   /* saldran: las del abanico que aún no han despegado */
 function ultima(){ return aire[aire.length - 1]; }
+function papel(){ return !!window.Hoja && Hoja.puede(); }
+function caras(x, y, s, pega, n){               /* qué fotos lleva una hoja de papel: la de la página que se ve al salir y la de detrás */
+  var f = /f/.test(pega) ? Hoja.depega(true, n) : movil ? x : x + 1, d = movil ? 'blanca' : /d/.test(pega) ? Hoja.depega(false, n) : y;
+  return movil || s > 0 ? [f, d] : [d, f];
+}
 function trozo(clase, papa){ var d = document.createElement(clase === 'i' ? 'i' : 'div'); if (clase !== 'i') d.className = clase; papa.appendChild(d); return d; }
 function hojaCurva(frente, dorso, n, ancho){
   var w = ancho / n, raiz = null, padre = null, tiras = [];
@@ -278,9 +289,9 @@ function relleno(i){                            /* página de pega para las que 
 }
 function fabrica(x, y, pega){                   /* pega: qué caras van de relleno, «f» la de delante y «d» el dorso */
   var tapa = x === 0, h, F = /f/.test(pega), D = /d/.test(pega);
-  if (movil) h = hojaCurva(function(){ return F ? relleno(x) : pagina(x); }, function(){ var b = document.createElement('article'); b.className = 'hoja'; return b; }, tapa ? 1 : 8, libro.clientWidth);
+  if (movil) h = hojaCurva(function(){ return F ? relleno(x) : pagina(x); }, function(){ var b = document.createElement('article'); b.className = 'hoja'; return b; }, tapa ? 1 : 12, libro.clientWidth);
   else {
-    h = hojaCurva(function(){ return F ? relleno(x + 1) : pagina(x ? x + 1 : 0); }, function(){ var p = D ? relleno(y) : pagina(y); if (tapa) { var c = document.createElement('div'); c.className = 'cuero i'; p.insertBefore(c, p.firstChild); } return p; }, tapa ? 1 : F && D ? 8 : 12, AP);
+    h = hojaCurva(function(){ return F ? relleno(x + 1) : pagina(x ? x + 1 : 0); }, function(){ var p = D ? relleno(y) : pagina(y); if (tapa) { var c = document.createElement('div'); c.className = 'cuero i'; p.insertBefore(c, p.firstChild); } return p; }, tapa ? 1 : F && D ? 12 : 16, AP);
     for (var j = seccion(x) + 1; j <= Math.min(seccion(y), CUADERNO.length - 1); j++) {   /* las asignaturas que quedan atrás se van con su hoja */
       var a = CUADERNO[j], p = trozo('pesv a-' + a.id, h.tiras[h.tiras.length - 1]); p.style.top = 14 + j * 107 + 'px'; p.innerHTML = '<div class="pes de">' + rotulo(a) + '</div><div class="pes iz">' + rotulo(a) + '</div>';
       if (j === seccion(y)) p.dataset.on = 1;
@@ -290,33 +301,43 @@ function fabrica(x, y, pega){                   /* pega: qué caras van de relle
   libro.insertBefore(h.raiz, libro.querySelector('.lomo'));
   return h;
 }
-var PASOS = 18, cuentas = {};
-function cuenta(n){                             /* giros y luces de las tiras: son siempre los mismos, se calculan una vez */
-  var c = cuentas[n + (movil ? 'm' : '')]; if (c) return c;
-  var tope = movil ? 97 : 180, giro = [], luz = [];
+var PASOS = 24, cuentas = {};
+function cuenta(n){                             /* giros y luces de las tiras: son siempre los mismos, se calculan una vez. La forma es la del papel (js/hoja.js), enrollada en derecho */
+  var clave = n + (movil ? 'm' : ''), c = cuentas[clave]; if (c) return c;
+  var giro = [], luz = [], G = 180 / Math.PI, k;
+  function oscuro(f){ var d = .588 * Math.sin(f) + Math.cos(f); return (.42 * (1 - Math.min(1, Math.abs(d)))).toFixed(3); }       /* la luz viene de arriba a la izquierda */
+  for (k = 0; k < n; k++) { giro.push([]); luz.push([[], []]); }
   for (var j = 0; j <= PASOS; j++) {
-    var p = j / PASOS, d = n > 1 ? (movil ? 44 * Math.sin(Math.PI * p) : (p < .5 ? 46 : 54) * Math.sin(2 * Math.PI * p)) / (n - 1) : 0;
-    giro.push({ transform:'rotateY(' + (-d).toFixed(3) + 'deg)' });
-    for (var k = 0; k < n; k++) [-.5, .5].forEach(function(m, q){          /* luz en el borde de dentro y en el de fuera, para que la sombra no vaya a franjas */
-      ((luz[k] = luz[k] || [[], []])[q]).push({ opacity:Math.max(0, .44 * Math.sin(Math.max(0, Math.min(tope * p + d * (k + m), 180)) * Math.PI / 180)).toFixed(3) }); });
+    var p = j / PASOS, f = n > 1 && window.Hoja ? Hoja.rollo(p) : function(){ return Math.PI * p; }, antes = 0;
+    for (k = 0; k < n; k++) {
+      var g = f((k + .5) / n); giro[k].push(k ? { transform:'rotateY(' + ((antes - g) * G).toFixed(3) + 'deg)' } : g * G); antes = g;
+      luz[k][0].push({ opacity:oscuro(f(k / n)) }); luz[k][1].push({ opacity:oscuro(f((k + 1) / n)) });          /* en el borde de dentro y en el de fuera, para que la sombra no vaya a franjas */
+    }
   }
-  return cuentas[n + (movil ? 'm' : '')] = { giro:giro, luz:luz, tope:tope };
+  return cuentas[clave] = { giro:giro, luz:luz };
 }
 function mueve(h, op){
-  var n = h.tiras.length, c = cuenta(n), base = [];
-  for (var j = 0; j <= PASOS; j++) { var p = j / PASOS; base.push({ transform:'rotateY(' + (-(h.e0 + (c.tope - h.e0 - h.e1) * p)).toFixed(3) + 'deg)' + (n === 1 ? '' : ' skewY(' + (-2 * Math.sin(Math.PI * p)).toFixed(3) + 'deg)') }); }
+  var n = h.tiras.length, c = cuenta(n), base = c.giro[0].map(function(g){ return { transform:'rotateY(' + -(h.e0 + g * (180 - h.e0 - h.e1) / 180).toFixed(3) + 'deg)' }; });
   h.tiras.forEach(function(t, k){
-    h.ans.push(t.animate(k ? c.giro : base, op));
+    h.ans.push(t.animate(k ? c.giro[k] : base, op));
     if (n > 1) t.querySelectorAll(':scope > .cara > i').forEach(function(s){ h.ans.push(s.animate(c.luz[k][s.className === 'm' ? 0 : 1], op)); });
   });
   var on = h.raiz.querySelector('.pesv[data-on]'); if (on) h.ans.push(on.animate([{ translate:'0px' }, { translate:'0px', offset:.6 }, { translate:'6px' }], op));   /* la elegida ya llega asomando */
 }
 function sombra(h, lado, clase, fr, op){ var d = document.createElement('div'); d.className = 'sombra ' + clase; libro.querySelector(lado).appendChild(d); h.sombras.push(d); h.ans.push(d.animate(fr, op)); }
 function lanza(x, y, hacia, o){                 /* hacia: 1 a la izquierda, -1 a la derecha */
+  var h = (o.fotos ? conPapel : conTiras)(x, y, hacia, o); h.hacia = hacia; h.fin = false; h.ans[0].onfinish = function(){ h.fin = true; recoge(); };
+  if (hacia > 0) aire.push(h); else aire.unshift(h);
+}
+function conPapel(x, y, hacia, o){              /* lo hace todo js/hoja.js; aquí se maneja igual que si fuese de tiras */
+  var vuelta = movil && hacia < 0, pes = []; if (!movil) for (var j = seccion(x) + 1; j <= Math.min(seccion(y), CUADERNO.length - 1); j++) pes.push(j);
+  var p = Hoja.nueva({ lado:movil || hacia > 0 ? 1 : -1, cara:o.fotos[0], dorso:o.fotos[1], pes:pes, asoma:o.asoma, vuelta:vuelta });
+  return { x:x, y:y, papel:p, sombras:[], raiz:{ remove:function(){ Hoja.quita(p); } }, ans:[Hoja.vuela(p, o.dura, vuelta)] };
+}
+function conTiras(x, y, hacia, o){
   var k = x + '>' + y, h = listas[k + o.pega] || fabrica(x, y, o.pega), z = ultima(), a = aire[0]; delete listas[k + o.pega];
   /* las que descansan juntas van separadas por una fracción de grado: así se sabe cuál tapa a cuál */
-  if (hacia > 0) { h.e1 = z ? z.e1 + .07 : .04; h.e0 = .04 + o.bajo * .07; } else { h.e0 = a ? a.e0 + .07 : .04; h.e1 = .04 + o.bajo * .07; }
-  h.hacia = hacia; h.fin = false;
+  if (hacia > 0) { h.e1 = z && z.e1 ? z.e1 + .07 : .04; h.e0 = .04 + o.bajo * .07; } else { h.e0 = a && a.e0 ? a.e0 + .07 : .04; h.e1 = .04 + o.bajo * .07; }
   var de = libro.querySelector((movil || hacia > 0 ? '.lado-d' : '.lado-i') + '>.pl:not(.oculta)'), cara = hacia > 0 ? '.f' : '.d';
   if (de && o.primera) {                        /* sale tal y como la dejó quien leía: respuestas destapadas y altura */
     var ver = Array.prototype.map.call(de.querySelectorAll('.resp'), function(r){ return r.classList.contains('ver'); }), caja = de.querySelector('.caja'), alto = movil && caja ? caja.scrollTop : 0;
@@ -331,8 +352,6 @@ function lanza(x, y, hacia, o){                 /* hacia: 1 a la izquierda, -1 a
     if (o.fondo) sombra(h, '.lado-d', 'd', [{ opacity:.35 }, { opacity:.7, offset:.4 }, { opacity:0, offset:.8 }, { opacity:0 }], op);
     if (o.frente && x) sombra(h, '.lado-i', 'i', [{ opacity:0 }, { opacity:0, offset:.3 }, { opacity:.7, offset:.68 }, { opacity:.25 }], op);
   }
-  h.ans[0].onfinish = function(){ h.fin = true; recoge(); };
-  if (hacia > 0) aire.push(h); else aire.unshift(h);
   return h;
 }
 function quita(h){ if (restos.indexOf(h) < 0) return; restos.splice(restos.indexOf(h), 1); h.raiz.remove(); h.sombras.forEach(function(d){ d.remove(); }); }
@@ -355,7 +374,7 @@ function cortes(x, y, ad){                      /* un salto largo pasa varias ho
 }
 function tanda(x, y, s){                        /* las hojas de un salto, por orden de salida */
   var ad = s > 0, c = cortes(x, y, ad), n = c.length - 1, r = [];
-  for (var i = 0; i < n; i++) { var j = ad ? i : n - 1 - i; r.push({ x:c[j], y:c[j + 1], j:j, n:n, pega:n < 3 || i === 0 || c[j] === 0 ? '' : i < n - 1 ? 'fd' : ad ? 'f' : 'd' }); }
+  for (var i = 0; i < n; i++) { var j = ad ? i : n - 1 - i; var v = n < 3 || i === 0 || c[j] === 0 ? '' : i < n - 1 ? 'fd' : ad ? 'f' : 'd'; r.push({ x:c[j], y:c[j + 1], j:j, n:n, pega:j === 1 && c[0] === 0 ? v.replace('f', '') : v }); }      /* la que queda a la vista al abrir o cerrar la tapa es la de verdad */
   return r;
 }
 function pasa(a, b){                            /* a → b */
@@ -366,18 +385,32 @@ function pasa(a, b){                            /* a → b */
   restos.slice().forEach(quita); clearTimeout(luego); turno++;
   while (aire.length > 4) { var v = ad ? aire[0] : ultima(); v.ans.forEach(function(n){ n.onfinish = null; n.finish(); }); v.fin = true; recoge(); restos.slice().forEach(quita); }
   aire.forEach(function(h){ h.ans.forEach(function(n){ n.updatePlaybackRate(1.5); }); });
-  var t = tanda(x, y, s), n = t.length, tapa = x === 0;
+  var t = tanda(x, y, s), n = t.length, tapa = x === 0, conFotos = papel(), dura = movil ? (tapa && n === 1 ? 800 : 700) : tapa && n === 1 ? 1000 : n > 1 ? 880 : 980;
   pos = b;
-  t.forEach(function(q, i){                     /* la primera sale ya, que estaba hecha; las demás se hacen mientras esa vuela */
-    var dura = movil ? (tapa && n === 1 ? 800 : 640) : tapa && n === 1 ? 1000 : n > 1 ? 840 : 900;
-    var p = { ya:function(){ saldran.splice(saldran.indexOf(p), 1); clearTimeout(p.reloj); lanza(q.x, q.y, s, { primera:i === 0, pega:q.pega, bajo:n - 1 - i, fondo:q.j === n - 1, frente:q.j === 0, dura:dura }); bases(); viste(); avisa('vuela', { orden:i, total:n, hacia:s, dura:dura, tapa:q.x === 0 }); } };
-    saldran.push(p); if (i) p.reloj = setTimeout(p.ya, i * (movil ? 70 : 90)); else p.ya();
+  saldran = t.map(function(q, i){
+    var f = { fotos:conFotos && q.x ? caras(q.x, q.y, s, q.pega, i) : null, tras:tras(t[i - 1], q, dura, conFotos), ya:function(){
+      saldran.splice(saldran.indexOf(f), 1); clearTimeout(f.reloj); lanza(q.x, q.y, s, { fotos:f.fotos, primera:i === 0, pega:q.pega, bajo:n - 1 - i, fondo:q.j === n - 1, frente:q.j === 0, dura:dura, asoma:seccion(y) });
+      bases(); viste(); avisa('vuela', { orden:i, total:n, hacia:s, dura:dura, tapa:q.x === 0, dedo:tirando }); if (saldran.length) saldran[0].reloj = setTimeout(sale, saldran[0].tras); } };
+    return f;
   });
+  sale();
   var tu = turno; setTimeout(function(){ if (tu === turno && aire.length) { if (movil) pliego('d', b, true); else { pliego('i', b || -1, true); pliego('d', b ? b + 1 : 0, true); } } }, 330);   /* la página de destino, a punto para cuando se pose */
+}
+function sale(){                                /* despega la siguiente; si aún no está su foto, espera un momento a que esté */
+  var f = saldran[0]; if (!f) return; function ya(){ if (saldran[0] === f) f.ya(); }
+  if (!f.fotos || Hoja.tiene(f.fotos[0])) ya(); else Promise.race([Hoja.foto(f.fotos[0]), new Promise(function(r){ setTimeout(r, 450); })]).then(ya, ya);
+}
+function tras(otra, q, dura, conFotos){         /* cuánto tarda en salir detrás de la anterior. El papel se pinta por encima de la tapa: no pueden cruzarse */
+  if (!otra) return 0; if (conFotos && !otra.x) return dura * (movil ? .95 : hora(.62)); if (conFotos && !q.x) return dura * (movil ? 1 : 1.1 - hora(.4));
+  return movil ? 80 : 100;
 }
 function adelanta(b){                           /* el ratón está encima de una pestaña o de un enlace: se prepara el salto por si acaso */
   if (!anima || movil || aire.length || restos.length) return; b = izq(b); if (b === pos || b < 1) return;
-  var ad = b > pos, u = tanda(ad ? pos : b, ad ? b : pos, ad ? 1 : -1).pop(), k = u.x + '>' + u.y + u.pega;
+  var ad = b > pos, t = tanda(ad ? pos : b, ad ? b : pos, ad ? 1 : -1), u = t[t.length - 1], k = u.x + '>' + u.y + u.pega, tu = turno;
+  if (papel()) {
+    var cola = [function(){ pliego('d', ad ? b + 1 : pos + 1, true); if (!ad) pliego('i', b, true); }]; t.forEach(function(q, i){ if (q.x) caras(q.x, q.y, ad ? 1 : -1, q.pega, i).forEach(function(f){ cola.push(function(){ return Hoja.foto(f); }); }); });
+    enRatos(cola, function(){ return tu === turno; }); return;
+  }
   ocioso(function(){ if (aire.length || restos.length || listas[k]) return; Object.keys(listas).forEach(function(v){ if (listas[v].salto) { listas[v].raiz.remove(); delete listas[v]; } }); listas[k] = fabrica(u.x, u.y, u.pega); listas[k].salto = true; listas[k].raiz.classList.add('fuera'); pliego('d', ad ? b + 1 : pos + 1, true); if (!ad) pliego('i', b, true); });
 }
 
@@ -438,21 +471,24 @@ document.addEventListener('click', function(e){
 });
 document.addEventListener('pointerover', function(e){ if (e.pointerType !== 'mouse') return; var t = e.target.closest('.pes[data-id],a[href^="#"]'); if (t) adelanta(busca(t.dataset.id || t.getAttribute('href').slice(1))); });
 document.addEventListener('keydown', function(e){
-  if (document.querySelector('dialog[open]') || e.repeat && aire.length > 2) return;
+  if (document.querySelector('dialog[open]') || e.repeat && (aire.length > 2 || saldran.length)) return;
   if (e.key === 'ArrowRight' || e.key === 'PageDown') paso(1); else if (e.key === 'ArrowLeft' || e.key === 'PageUp') paso(-1); else if (e.key === 'Home') ir(0);
 });
 /* en pantallas táctiles la hoja sigue al dedo; al soltarla termina de pasar o vuelve a su sitio */
-var x0 = null, y0 = 0, dedo = null;
+var x0 = null, y0 = 0, t0 = 0, dedo = null, tirando = false;
 function hora(v){                               /* en qué momento de la animación el papel lleva recorrida la parte v */
   var a = 0, b = 1, m, f = function(t, p, q){ return 3 * (1 - t) * (1 - t) * t * p + 3 * (1 - t) * t * t * q + t * t * t; };
   for (var i = 0; i < 22; i++) { m = (a + b) / 2; if (f(m, CURVA[1], CURVA[3]) < v) a = m; else b = m; }
   return f(m, CURVA[0], CURVA[2]);
 }
-function lleva(dx){                             /* el borde de la hoja va debajo del dedo */
-  var r = Math.max(0, Math.min(1, -dx * dedo.s / (libro.clientWidth * .86))), g = Math.acos(dedo.s > 0 ? 1 - r : r) * 180 / Math.PI / 97, t = hora(Math.min(1, dedo.s > 0 ? g : 1 - g));
-  dedo.r = r; dedo.h.ans.forEach(function(a){ a.currentTime = Math.min(.985, t) * dedo.dura; });
+function lleva(t, dt){                          /* el borde de la hoja acaba debajo del dedo */
+  var dx = t.clientX - x0, an = libro.clientWidth, de = dedo.s > 0 ? an : -an, x = x0 - libro.getBoundingClientRect().left, k = Math.min(1, Math.abs(dx) / (dedo.s > 0 ? 150 : 230));
+  if (dx * dedo.s > 0) dx = 0; x += dx + (de - x) * (1 - k); dedo.r = Math.min(1, Math.abs(dx) / (an * .86));
+  if (dedo.h.papel) { dedo.h.ans[0].lleva(x, (t.clientY - dedo.y) * .5, dt); return; }
+  var p = Math.max(0, Math.min(1, dedo.h.x ? (an - x) / (2 * an) : Math.acos(Math.max(0, Math.min(1, x / an))) / Math.PI));        /* la tapa gira entera: su borde está donde el coseno */
+  var m = hora(dedo.s > 0 ? p : 1 - p); dedo.h.ans.forEach(function(a){ a.currentTime = Math.min(.985, m) * dedo.dura; });
 }
-mesa.addEventListener('touchstart', function(e){ if (dedo) return; x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive:true });
+mesa.addEventListener('touchstart', function(e){ if (dedo) return; x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; t0 = e.timeStamp; }, { passive:true });
 mesa.addEventListener('touchmove', function(e){
   if (x0 === null) return;
   var t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
@@ -461,16 +497,18 @@ mesa.addEventListener('touchmove', function(e){
     if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
     if (Math.abs(dy) > Math.abs(dx)) { x0 = null; return; }                /* está leyendo hacia abajo */
     var s = dx < 0 ? 1 : -1, a = pos; if (!movil || !anima || aire.length || pos + s < 0 || pos + s >= hojas.length) return;
-    ir(pos + s); var h = aire[0]; h.ans.forEach(function(n){ n.pause(); }); x0 = t.clientX; dx = 0;
-    dedo = { h:h, s:s, de:a, dura:h.ans[0].effect.getTiming().duration, x:t.clientX, t:e.timeStamp, v:0 };
+    var f = s > 0 ? pos : pos - 1; if (f && papel() && !Hoja.tiene(f) && e.timeStamp - t0 < 400) { Hoja.foto(f); return; }      /* un instante, mientras se hace su foto */
+    tirando = true; ir(pos + s); while (saldran.length) saldran[0].ya(); tirando = false; var h = aire[0]; h.ans.forEach(function(n){ n.pause(); }); x0 = t.clientX;
+    dedo = { h:h, s:s, de:a, dura:h.papel ? 0 : h.ans[0].effect.getTiming().duration, x:t.clientX, y:t.clientY, t:e.timeStamp, v:0 };
   }
   var dt = e.timeStamp - dedo.t; if (dt > 0) { dedo.v = dedo.v * .5 + (t.clientX - dedo.x) / dt * .5; dedo.x = t.clientX; dedo.t = e.timeStamp; }
-  lleva(dx);
+  lleva(t, dt);
 }, { passive:true });
 function suelta(e){
   if (dedo) {
-    var d = dedo, v = -d.v * d.s; dedo = null; x0 = null;
-    if (e.type !== 'touchcancel' && (v > .25 || d.r > .32 && v > -.25)) d.h.ans.forEach(function(n){ n.play(); }); else ir(d.de);
+    var d = dedo, quieto = e.timeStamp - d.t > 90, v = quieto ? 0 : -d.v * d.s; dedo = null; x0 = null; if (quieto && d.h.papel) d.h.ans[0].para();
+    if (e.type !== 'touchcancel' && (v > .25 || d.r > .32 && v > -.25)) { d.h.ans.forEach(function(n){ n.play(); }); avisa('suelta', { hacia:d.s, tapa:!d.h.x, cae:d.h.papel ? .36 : Math.max(.12, (d.dura * .8 - d.h.ans[0].currentTime) / 1000) }); }
+    else ir(d.de);
     return;
   }
   if (x0 === null || e.type === 'touchcancel' || Cuaderno.cogida) { x0 = null; return; }
@@ -488,6 +526,6 @@ function empieza(){ document.body.classList.toggle('sin-mov', !anima); mide(); c
 var F = ['20px Fondamento', 'italic 20px Fondamento', '500 20px Caveat', '700 20px Caveat'].map(function(f){ return document.fonts.load(f, 'aá¿'); });
 Promise.race([Promise.all(F), new Promise(function(r){ setTimeout(r, 3000); })]).then(empieza, empieza);
 window.Cuaderno = { AP:AP, AL:AL, mesa:mesa, libro:libro, freno:null, cogida:false, hojas:function(){ return hojas; }, pos:function(){ return pos; }, movil:function(){ return movil; }, anima:function(){ return anima; },
-  quieto:function(){ return !aire.length && !restos.length && !saldran.length; }, ir:ir, paso:paso, busca:busca, pagina:pagina, pliego:pliego, seccion:seccion, rotulo:rotulo, idLec:idLec, lista:function(x, y){ return listas[x + '>' + y]; }, aterriza:aterriza, anda:anda, llano:llano, avisa:avisa };
+  quieto:function(){ return !aire.length && !restos.length && !saldran.length; }, ir:ir, paso:paso, busca:busca, pagina:pagina, prepara:espera, pliego:pliego, seccion:seccion, rotulo:rotulo, idLec:idLec, lista:function(x, y){ return listas[x + '>' + y]; }, aterriza:aterriza, anda:anda, llano:llano, avisa:avisa };
 window.__libro = { hojas:function(){ return hojas; }, ir:function(i){ ir(i, true); }, pos:function(){ return pos; } };
 })();
