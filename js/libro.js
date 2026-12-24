@@ -342,7 +342,7 @@ function conTiras(x, y, hacia, o){
   if (de && o.primera) {                        /* sale tal y como la dejó quien leía: respuestas destapadas y altura */
     var ver = Array.prototype.map.call(de.querySelectorAll('.resp'), function(r){ return r.classList.contains('ver'); }), caja = de.querySelector('.caja'), alto = movil && caja ? caja.scrollTop : 0;
     if (alto || ver.indexOf(true) > -1) h.raiz.querySelectorAll('.cara' + cara + ' .pag').forEach(function(p){
-      p.querySelectorAll('.resp').forEach(function(r, i){ r.classList.toggle('ver', !!ver[i]); }); de.querySelectorAll('.sabia').forEach(function(b, i){ var x = p.querySelectorAll('.sabia')[i]; if (x) x.className = b.className; }); if (alto && hacia > 0) { var c = p.querySelector('.caja'); if (c) c.scrollTop = alto; } });
+      p.querySelectorAll('.resp').forEach(function(r, i){ r.classList.toggle('ver', !!ver[i]); }); if (alto && hacia > 0) { var c = p.querySelector('.caja'); if (c) c.scrollTop = alto; } });
   }
   var op = { duration:o.dura, easing:'cubic-bezier(' + (hacia > 0 ? CURVA : [1 - CURVA[2], 1 - CURVA[3], 1 - CURVA[0], 1 - CURVA[1]]).join() + ')', direction:hacia > 0 ? 'normal' : 'reverse', fill:'both' };   /* hacia atrás, la curva espejada: sale igual de pronta y se posa igual de suave */
   h.raiz.classList.remove('lista', 'delante', 'detras', 'fuera'); h.raiz.classList.add('vuela');

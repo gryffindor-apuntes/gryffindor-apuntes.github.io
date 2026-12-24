@@ -19,8 +19,8 @@ function aviso(html){ return '<div class="aviso"><svg viewBox="0 0 44 40" aria-h
 /* Punto débil de una teoría, con su sello de lacre */
 function critica(html){ return '<div class="critica"><span class="lacre" aria-hidden="true">!</span><p><strong>Crítica.</strong> ' + html + '</p></div>'; }
 
-/* Preguntas con la respuesta tapada: se destapa al tocarla. El rubí que asoma al lado suma puntos (js/puntos.js) */
-function repaso(lista){ return '<p class="sub">Destapa cada respuesta. Si la sabías, toca el rubí:</p><ol class="repaso' + (lista.length > 9 ? ' largo' : '') + '">' + lista.map(function(x){ return '<li><p>' + x[0] + '</p><button type="button" class="resp" aria-expanded="false"><span>' + x[1] + '</span></button><button type="button" class="sabia" aria-label="La sabía" title="La sabía: 2 puntos para Gryffindor"></button></li>'; }).join('') + '</ol>'; }
+/* Preguntas con la respuesta tapada: se destapa al tocarla */
+function repaso(lista){ return '<p class="sub">Toca cada respuesta para destaparla:</p><ol class="repaso' + (lista.length > 9 ? ' largo' : '') + '">' + lista.map(function(x){ return '<li><p>' + x[0] + '</p><button type="button" class="resp" aria-expanded="false"><span>' + x[1] + '</span></button></li>'; }).join('') + '</ol>'; }
 /* Marca de los apartados que no se han dado en clase (mas:true) */
 var SELLO = '<b class="sello">Ampliación</b>';
 

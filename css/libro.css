@@ -133,8 +133,6 @@ img{display:block}
 .resp{display:block;max-width:100%;margin-top:3px;padding:2px 9px 3px;border:0;border-radius:5px 9px 4px 10px;cursor:pointer;text-align:left;font:500 22px/1.08 var(--mano);color:#7a1019;background:rgba(238,180,58,.16);transition:background .2s}
 .resp span{transition:opacity .25s}.resp:not(.ver){background:repeating-linear-gradient(-52deg,rgba(90,56,32,.46) 0 1.500px,rgba(90,56,32,.13) 1.500px 5px)}.resp:not(.ver) span{opacity:0}
 .resp:not(.ver):hover{background-color:rgba(238,180,58,.35)}
-.hoja .repaso>li{position:relative}.sabia{position:absolute;left:-3px;bottom:1px;width:27px;height:27px;padding:0;border:0;background:url(../img/rubies.webp) 0 50%/800% 100%;cursor:pointer;opacity:0;visibility:hidden;scale:.4;filter:saturate(.7) opacity(.42);transition:opacity .2s,scale .3s cubic-bezier(.3,1.7,.5,1),filter .25s,visibility .2s}.sabia::before{content:"";position:absolute;inset:-7px -5px}.resp.ver+.sabia{opacity:1;visibility:visible;scale:1}.sabia:hover,.sabia.si{filter:none}.sabia:hover:not(.si){scale:1.15!important}.sabia.si{cursor:default}
-.rubi{display:inline-block;width:24px;height:24px;vertical-align:-5px;background:url(../img/rubies.webp) 0 50%/800% 100%}.mas-p{position:fixed;z-index:60;display:flex;align-items:center;gap:4px;padding:3px 12px 5px 7px;border-radius:18px;background:#fff4d3;box-shadow:0 0 0 1px rgba(140,20,32,.35),0 3px 10px rgba(40,10,0,.4);pointer-events:none;font:italic 400 25px/1 var(--pluma);color:#8c1420}
 
 /* tablas y figuras propias */
 .hoja table{width:100%;border-collapse:collapse;font-size:17.500px;line-height:1.2}

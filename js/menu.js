@@ -1,4 +1,4 @@
-/* La nota que asoma abajo, el menú «Más» y la puerta de la sala de estudio.
+/* La nota que asoma abajo, el menú «Más» y la puerta del examen.
    Los interruptores solo enseñan y cambian: cada pieza guarda su propio estado. */
 (function(){
 'use strict';
@@ -19,11 +19,10 @@ function pide(f){
     x.onload = si; x.onerror = function(){ delete pedidos[f]; x.remove(); no(); }; document.head.appendChild(x);
   });
 }
-window.estudia = function(sala){
+document.getElementById('examen').addEventListener('click', function(){
   if (!window.Cuaderno) return;
-  Promise.all(['css/estudio.css', 'js/preguntas.js', 'js/estudio.js'].map(pide)).then(function(){ Estudio.abre(sala); }, function(){ window.nota('No se ha podido abrir la sala de estudio. Comprueba la conexión.'); });
-};
-document.getElementById('estudiar').addEventListener('click', function(){ window.estudia(); });
+  Promise.all(['css/examen.css', 'js/preguntas.js', 'js/examen.js'].map(pide)).then(function(){ Examen.abre(); }, function(){ window.nota('No se ha podido abrir el examen. Comprueba la conexión.'); });
+});
 
 /* ---------- Menú «Más» ---------- */
 var d = document.getElementById('d-menu'), C;

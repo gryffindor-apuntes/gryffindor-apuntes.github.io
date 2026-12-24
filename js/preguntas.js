@@ -1,4 +1,4 @@
-/* Banco de preguntas del examen (lo usa js/estudio.js). Una por línea:
+/* Banco de preguntas del examen (lo usa js/examen.js). Una por línea:
    ['título exacto del tema', '¿pregunta?', 'respuesta correcta', ['tres', 'respuestas', 'incorrectas'], 'explicación breve'] */
 var PREGUNTAS = {
 

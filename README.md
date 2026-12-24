@@ -4,7 +4,7 @@ Apuntes de clase de Hogwarts en forma de cuaderno que pasa las hojas: Encantamie
 
 **Ver el cuaderno: <https://gryffindor-apuntes.github.io/>**
 
-Es una web estática: no hay que instalar ni compilar nada. Para verla en el ordenador, abre `index.html` con el navegador. Así, sin servidor, las hojas pasan de una forma más sencilla.
+Es una web estática: no hay que instalar ni compilar nada. Para verla en el ordenador, abre `index.html` con el navegador. Así, sin servidor, las hojas pasan de una forma más sencilla y sin sonido.
 
 Además de leer, se puede:
 
@@ -12,7 +12,7 @@ Además de leer, se puede:
 - **Marcar hojas** con una cinta y seguir por donde se dejó la lectura.
 - **Ver un dibujo en grande** al tocarlo.
 - **Apagar la luz** con el botón de la luna o escribiendo «nox». Con «lumos» vuelve.
-- **Estudiar**: examen con nota, tarjetas de hechizos, gestos de varita y puntos para la casa.
+- **Examinarse** de las lecciones que se elijan, con nota al final.
 - **Descargar cada lección en PDF**, desde el menú de los tres puntos.
 
 ## Añadir una lección
@@ -41,7 +41,7 @@ El índice, los números de página, el buscador y el reparto en hojas se hacen 
 
 1. Las preguntas del examen, en `js/preguntas.js`. Una lección sin preguntas no sale en el examen.
 2. El PDF: `python herramientas/pdf.py pociones-4`. Hay que repetirlo cada vez que cambie el texto de una lección.
-3. Si trae hechizos nuevos, la lista de `js/contenido/hechizos.js`. Para que también salga en la varita, dibuja su gesto en `GESTOS`, en `js/estudio.js`.
+3. Si trae hechizos nuevos, la lista de `js/contenido/hechizos.js`.
 
 Cada pregunta del examen es una línea:
 
@@ -84,17 +84,16 @@ Un dibujo nuevo va en `img/dib/` como `.webp` con fondo transparente, y su ancho
 | `js/libro.js` | El cuaderno: reparte el texto en hojas y las pasa. Los demás escuchan sus avisos (`cuaderno-quieto`, `cuaderno-vuela`…) |
 | `js/hoja.js` | La hoja que pasa, como papel de verdad: fotografía la página, la enrolla y la pinta con sus sombras |
 | `js/pliegue.js` | La hoja cogida a mano y la esquina que se levanta |
-| `js/papel.js` | El sonido del papel, hecho por el navegador |
+| `js/papel.js` | El sonido de las hojas: qué trozo de `audio/hojas.mp3` suena y cuándo |
 | `js/vivo.js` | El movimiento de los dibujos |
 | `js/nox.js` | La luz de la sala |
 | `js/marcas.js` | Las cintas y «Seguir por donde ibas» |
 | `js/lupa.js` | Los dibujos en grande |
 | `js/menu.js` | El menú de los tres puntos y las notas de abajo |
-| `js/puntos.js` | Los puntos. Cada acierto cuenta una vez al día |
-| `js/estudio.js` | Examen, tarjetas, varita y reloj de rubíes. Se descarga al abrir «Estudiar» |
+| `js/examen.js` | El examen. Se descarga al abrirlo |
 | `js/lumos.js` | La entrada a oscuras y la música |
 
-Las marcas, los puntos y los ajustes se guardan en el navegador de cada persona. La página no envía datos a ningún sitio.
+Las marcas y los ajustes se guardan en el navegador de cada persona. La página no envía datos a ningún sitio.
 
 ## La entrada y la música
 
@@ -108,6 +107,7 @@ Si cambias la canción, ajusta los segundos del principio de ese archivo: `VOZ` 
 - Los temas con el sello «Ampliación» salen de los libros de Harry Potter y de la ciencia y la historia muggles.
 - Tipografías: Fondamento y Caveat, con licencia SIL Open Font (en `fonts/`).
 - Dibujos y fondos hechos con IA.
+- Sonido de las hojas: [Book Flip Sounds](https://opengameart.org/content/book-flip-sounds), de Voltiment555, con licencia CC0.
 - La música y la voz del principio pertenecen a sus autores.
 
 Página de aficionados, sin relación con Warner Bros. ni con J. K. Rowling.

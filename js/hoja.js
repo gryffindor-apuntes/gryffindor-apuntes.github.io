@@ -39,8 +39,8 @@ function dibujo(src){                           /* si la red va despacio no se l
   return Promise.race([v, espera(400)]);
 }
 function reglas(){                              /* la hoja de estilos, con las letras dentro: el SVG no puede pedir nada de fuera */
-  return estilo = estilo || Promise.all([fetch('css/libro.css' + VER).then(function(r){ if (!r.ok) throw new Error('css'); return r.text(); }), carga('img/papel.webp'), trae('img/rubies.webp')]).then(function(v){
-    var t = v[0].split('../img/rubies.webp').join('data:image/webp;base64,' + v[2]), letras = (t.match(/\.\.\/fonts\/[\w-]+\.woff2/g) || []).filter(function(x, i, a){ return a.indexOf(x) === i; }); papel = v[1];
+  return estilo = estilo || Promise.all([fetch('css/libro.css' + VER).then(function(r){ if (!r.ok) throw new Error('css'); return r.text(); }), carga('img/papel.webp')]).then(function(v){
+    var t = v[0], letras = (t.match(/\.\.\/fonts\/[\w-]+\.woff2/g) || []).filter(function(x, i, a){ return a.indexOf(x) === i; }); papel = v[1];
     return Promise.all(letras.map(function(f){ return trae(f.slice(3)).then(function(b){ t = t.split(f).join('data:font/woff2;base64,' + b); }); })).then(function(){
       t = t.replace(/url\(\.\.\/img\/[^)]+\)/g, 'none').replace(/\/\*[\s\S]*?\*\//g, '') + Array.prototype.map.call(document.querySelectorAll('head>style'), function(s){ return s.textContent; }).join('');
       return encodeURIComponent('<style>' + t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '.hoja{background:none!important;box-shadow:none!important}*,::before,::after{animation:none!important;transition:none!important}</style>');
@@ -69,9 +69,9 @@ function lienzo(w, h, f){                       /* un lienzo para dibujar en med
 function degradado(g, x0, x1, ps){ var d = g.createLinearGradient(x0, 0, x1, 0); ps.forEach(function(p){ d.addColorStop(p[0], 'rgba(' + p[1] + ')'); }); return d; }
 
 function pagina(i){ return typeof i === 'number' ? C.libro.querySelector('.pl[data-h="' + i + '"]>.hoja') : null; }
-function firma(p){                              /* lo que cambia en una página mientras se lee: respuestas destapadas, rubíes y altura */
+function firma(p){                              /* lo que cambia en una página mientras se lee: respuestas destapadas y altura */
   var s = ''; if (!p) return s;
-  p.querySelectorAll('.resp').forEach(function(r, i){ if (r.classList.contains('ver')) s += i + ','; }); s += p.querySelectorAll('.sabia.si').length || '';
+  p.querySelectorAll('.resp').forEach(function(r, i){ if (r.classList.contains('ver')) s += i + ','; });
   if (marco.m) p.querySelectorAll('.caja').forEach(function(c){ if (c.scrollTop > 0) s += '|' + Math.round(c.scrollTop); });
   return s;
 }
@@ -348,7 +348,7 @@ var rel; addEventListener('resize', function(){ clearTimeout(rel); rel = setTime
 /* si la página cambia mientras se lee (una respuesta destapada, el desplazamiento en el móvil) su foto se repite en cuanto hay un rato muerto */
 var luego; function cambia(){ if (!gl) return; clearTimeout(luego); luego = setTimeout(function(){ if (C.quieto()) C.prepara(); }, 200); }
 document.addEventListener('scroll', cambia, { capture:true, passive:true });
-document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('.resp,.sabia')) cambia(); });
+document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('.resp')) cambia(); });
 
 window.Hoja = { no:function(){ return roto; }, puede:function(){ if (!cv && !roto && C) monta(); return !!gl && base.length > 0 && base.every(function(i){ return fotos[i] && fotos[i].tex; }); }, foto:foto, tiene:tiene, olvida:olvida, depega:depega, nueva:nueva, quita:quita, lleva:lleva, vuela:vuela, camino:camino, rollo:rollo, anda:anda, pinta:pinta, mide:mide, hojas:function(){ return hs; }, marco:function(){ return marco; }, fotos:function(){ return fotos; } };
 })();
