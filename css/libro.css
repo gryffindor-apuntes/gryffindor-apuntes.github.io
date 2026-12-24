@@ -190,6 +190,17 @@ img{display:block}
 /* ---- la hoja de papel (js/hoja.js) ---- */
 #papel{position:absolute;left:0;top:0;z-index:4;display:none;pointer-events:none}
 
+/* ---- navegadores sin gráfica (la clase «ligero» la pone js/hoja.js) ----
+   Ahí lo pinta todo el procesador, y las capas en 3D van a tirones: aquí el libro es plano y las páginas se apilan por orden, cada una en su lámina. */
+.ligero #mesa,.ligero .movil #mesa:has(.pasando){perspective:none}
+.ligero :is(#libro,.lado-i,.lado-d,.tira){transform-style:flat}.ligero :is(.lado-i,.lado-d){isolation:isolate}
+.ligero .pl{z-index:2;will-change:transform}.ligero .pl.oculta{z-index:0;transform:none}
+.ligero :is(.asa,.cinta-m){transform:none}.ligero .sombra{z-index:4}
+.ligero #papel{display:block}
+.ligero .plancha>.cara{overflow:visible;right:0;transform-origin:0 50%;will-change:transform}.ligero .plancha:not(.dura)>.cara>.pag{overflow:hidden}.plancha>.cara>i{display:none}
+.ligero .lista{z-index:-1;transform:none}.ligero .lista .cara.d{transform:none}.ligero .vuela{z-index:3}
+.ligero :is(.fuego,.vela){animation:none}   /* la luz que respira obliga a repintar la ventana entera sin parar */
+
 /* ---- la hoja, a mano (js/pliegue.js) ---- */
 .solapa,.caida{position:absolute;left:0;top:0;width:600px;height:770px;transform-origin:0 0}
 .solapa{cursor:grab}.solapa.cogida{cursor:grabbing}.solapa>.pes{transition:none}
@@ -286,6 +297,9 @@ img{display:block}
 #destello{display:none;position:fixed;z-index:51;left:0;top:0;width:512px;height:512px;margin:-256px 0 0 -256px;border-radius:50%;opacity:0;pointer-events:none;mix-blend-mode:screen;will-change:transform,opacity;background:radial-gradient(closest-side,#ffdf9e,#ffc872 26%,#f0a045 46%,rgba(206,112,34,.6) 66%,rgba(140,60,16,.24) 83%,transparent)}#destello b{position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#fffdf6,#fff6de 34%,rgba(255,232,180,.8) 52%,rgba(255,210,130,.3) 72%,transparent)}
 #mano{position:absolute;left:0;top:0;height:auto;max-width:none;pointer-events:none;will-change:transform;opacity:0;filter:sepia(0) saturate(.45) brightness(.34);-webkit-mask-image:radial-gradient(circle at 0 0,#000 30%,rgba(0,0,0,.8) 58%,transparent 90%);mask-image:radial-gradient(circle at 0 0,#000 30%,rgba(0,0,0,.8) 58%,transparent 90%);transition:opacity 1.2s,filter .5s}
 #mano.ver{opacity:1}.luz #mano{filter:sepia(.28) saturate(1.250) brightness(.97)}.sale #mano{opacity:0;transition:opacity .8s .15s}
+/* sin gráfica (.ligero): lo que hace js/lumos.js para pintar lo justo */
+.ligero #destello{display:none}.negra :is(.app,.ambiente){visibility:hidden}.cortina{position:absolute;left:0;top:0;width:100%;height:100%;background:#040202;will-change:transform}
+div#mano{filter:none;-webkit-mask-image:none;mask-image:none}#mano canvas{transition:opacity .5s}#mano canvas+canvas{opacity:0}.luz #mano canvas+canvas{opacity:1}.ligero .sale #mano{transition:opacity .22s}
 #noche p.voz{position:absolute;left:0;right:0;bottom:15%;margin:0;text-align:center;font-size:clamp(44px,9vmin,92px);font-style:italic;line-height:1.1;color:#ffe3a0;text-shadow:0 0 18px rgba(255,190,90,.75),0 0 50px rgba(255,150,50,.5);pointer-events:none;opacity:0;transition:opacity .7s}
 .voz span{display:inline-block;padding:0 .13em .1em;clip-path:inset(-40% 100% -40% -10%)}.dice .voz{opacity:1!important;transition:opacity .1s!important}.dice .voz span{clip-path:inset(-40% -10% -40% -10%);transition:clip-path .45s ease-out}.dice .voz span+span{transition-delay:.42s}
 .toca{position:absolute;left:0;right:0;bottom:15%;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}.toca.ver{opacity:1;visibility:visible;transition:opacity 1.2s .3s,visibility 0s}

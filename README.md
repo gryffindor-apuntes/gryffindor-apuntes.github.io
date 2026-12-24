@@ -83,6 +83,8 @@ Un dibujo nuevo va en `img/dib/` como `.webp` con fondo transparente, y su ancho
 | --- | --- |
 | `js/libro.js` | El cuaderno: reparte el texto en hojas y las pasa. Los demás escuchan sus avisos (`cuaderno-quieto`, `cuaderno-vuela`…) |
 | `js/hoja.js` | La hoja que pasa, como papel de verdad: fotografía la página, la enrolla y la pinta con sus sombras |
+| `js/forma.js` | La forma de la hoja al doblarse y cómo se mueve |
+| `js/pincel.js` | Pinta la misma hoja en los navegadores que no usan la tarjeta gráfica |
 | `js/pliegue.js` | La hoja cogida a mano y la esquina que se levanta |
 | `js/papel.js` | El sonido de las hojas: qué trozo de `audio/hojas.mp3` suena y cuándo |
 | `js/vivo.js` | El movimiento de los dibujos |
@@ -94,6 +96,14 @@ Un dibujo nuevo va en `img/dib/` como `.webp` con fondo transparente, y su ancho
 | `js/lumos.js` | La entrada a oscuras y la música |
 
 Las marcas y los ajustes se guardan en el navegador de cada persona. La página no envía datos a ningún sitio.
+
+## Navegadores sin aceleración gráfica
+
+Hay navegadores con la aceleración por gráfica apagada, y ahí todo lo dibuja el procesador. El cuaderno lo nota solo y cambia de manera de pintar: pone la clase `ligero` en `<html>`, deja el libro en plano y encarga las hojas a `js/pincel.js`, que trabaja en un hilo aparte. Se ve prácticamente igual.
+
+Para probarlo, abre Chrome con `--disable-gpu`. Las reglas propias de este modo están en `css/libro.css`, con `.ligero` delante. Los efectos que obligan a repintar mucha pantalla (desenfoques, transparencias grandes, giros en 3D) conviene mirarlos también así.
+
+La parte más rápida de `js/pincel.js` está en WebAssembly. Se escribe en `herramientas/nucleo.py`, y al ejecutarlo la deja puesta en su sitio: `python herramientas/nucleo.py`.
 
 ## La entrada y la música
 

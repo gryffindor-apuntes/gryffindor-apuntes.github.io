@@ -42,7 +42,8 @@ function sigue(){                               /* sin entrada (al recargar una 
 /* ---------- La noche ---------- */
 var activa = raiz.classList.contains('noche'), lienzo = noche.querySelector('canvas'), c = lienzo.getContext('2d'), mano = $('mano'), aviso = noche.querySelector('.toca'), destello = $('destello');
 var animada = lee(local, 'cuaderno-animacion') !== 'no', fase = 'espera', sonido = false, t0 = 0, antes = 0, q = 1, w = 0, h = 0, lado = 0;
-var x = 0, y = 0, mx = 0, my = 0, chispas = [], estallo = false, ensayos = 9, nube, brillo;
+var x = 0, y = 0, mx = 0, my = 0, chispas = [], estallo = false, ensayos = 9, nube, brillo, razon = 1, cortinas = null;
+function ligero(){ return raiz.classList.contains('ligero'); }          /* navegador sin gráfica (js/hoja.js): cada cosa que se funde con lo de debajo cuesta, así que las justas */
 
 function mide(){
   q = Math.min(1, 1000 / Math.max(innerWidth, innerHeight)); w = lienzo.width = Math.round(innerWidth * q); h = lienzo.height = Math.round(innerHeight * q);
@@ -79,7 +80,8 @@ function dibuja(t, dt){
       for (var k = 0; k < 3; k++) { var z = rh * (.72 + .20 * k); c.save(); c.translate(px, py); c.rotate((k % 2 ? -1 : 1) * (t * (.5 + .22 * k) + k * 2)); c.drawImage(nube, -z / 2, -z / 2, z, z); c.restore(); }
       c.globalAlpha = 1;
     }
-    destello.style.opacity = fogonazo.toFixed(3); destello.firstChild.style.opacity = Math.pow(1 - tramo(t, ESTALLA + .42, ESTALLA + 1.25), 1.5).toFixed(3); destello.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + (Math.max(innerWidth, innerHeight) / 256 * (.06 + 1.3 * Math.pow(sube, 1.6) + .5 * tramo(t, ESTALLA + .42, ESTALLA + 2.5))).toFixed(3) + ')';   /* luz sumada a la página, no pintada encima */
+    if (fogonazo && ligero()) fogata(px, py, Math.max(w, h) * (.06 + 1.3 * Math.pow(sube, 1.6) + .5 * tramo(t, ESTALLA + .42, ESTALLA + 2.5)), fogonazo, Math.pow(1 - tramo(t, ESTALLA + .42, ESTALLA + 1.25), 1.5));
+    else destello.style.opacity = fogonazo.toFixed(3); destello.firstChild.style.opacity = Math.pow(1 - tramo(t, ESTALLA + .42, ESTALLA + 1.25), 1.5).toFixed(3); destello.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + (Math.max(innerWidth, innerHeight) / 256 * (.06 + 1.3 * Math.pow(sube, 1.6) + .5 * tramo(t, ESTALLA + .42, ESTALLA + 2.5))).toFixed(3) + ')';   /* luz sumada a la página, no pintada encima */
     if (animada) {
       if (t < ESTALLA) { if (Math.random() < dt * 34) lanza(1, .13); } else if (!estallo) { estallo = true; if (t < ESTALLA + 1) lanza(130, .62); }
     }
@@ -88,6 +90,22 @@ function dibuja(t, dt){
     c.globalAlpha = 1;
   }
 }
+function fogata(px, py, r, a, b){               /* el destello, pintado en el lienzo */
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = a; bola(c, px, py, r, [[0, '#ffdf9e'], [.26, '#ffc872'], [.46, '#f0a045'], [.66, 'rgba(206,112,34,.6)'], [.83, 'rgba(140,60,16,.24)'], [1, 'rgba(140,60,16,0)']]);
+  c.globalAlpha = a * b; bola(c, px, py, r, [[0, '#fffdf6'], [.34, '#fff6de'], [.52, 'rgba(255,232,180,.8)'], [.72, 'rgba(255,210,130,.3)'], [1, 'rgba(255,210,130,0)']]); c.globalAlpha = 1; c.globalCompositeOperation = 'lighter';
+}
+function aligera(t){                            /* lo que se ahorra sin gráfica: debajo de lo negro no se pinta nada, y la mano se tiñe una sola vez, a oscuras y con luz */
+  raiz.classList.toggle('negra', t < VOZ - .4);
+  if (!cortinas) cortinas = [0, 1].map(function(){ var i = document.createElement('i'); i.className = 'cortina'; noche.insertBefore(i, mano); return i; });
+  var r = t > ESTALLA - .05 ? 1e4 : t < CHISPA ? -1 : Math.min(innerWidth, innerHeight) * .66;               /* a los lados de la luz, dos cortinas negras: tapan de verdad, y así ahí tampoco se pinta */
+  cortinas[0].style.transform = 'translate(' + Math.round(Math.min(0, x - r - innerWidth)) + 'px)'; cortinas[1].style.transform = 'translate(' + Math.round(Math.max(0, r < 0 ? 0 : x + r)) + 'px)';
+  if (mano.tagName !== 'IMG' || !mano.complete || !mano.naturalWidth) return;
+  var d = document.createElement('div'), an = Math.round(lado * (window.devicePixelRatio || 1)), al = Math.round(an * razon); d.id = 'mano'; d.className = mano.className; d.style.cssText = mano.style.cssText + ';height:' + lado * razon + 'px';
+  ['saturate(.45) brightness(.34)', 'sepia(.28) saturate(1.25) brightness(.97)'].forEach(function(f){
+    var k = document.createElement('canvas'), g = k.getContext('2d'); k.width = an; k.height = al; g.filter = f; g.drawImage(mano, 0, 0, an, al); g.filter = 'none'; g.globalCompositeOperation = 'destination-in';
+    var m = g.createRadialGradient(0, 0, 0, 0, 0, Math.hypot(an, al)); m.addColorStop(.3, '#000'); m.addColorStop(.58, 'rgba(0,0,0,.8)'); m.addColorStop(.9, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(0, 0, an, al); d.appendChild(k); });
+  mano.replaceWith(d); mano = d;
+}
 function calienta(){                            /* un ensayo invisible: así la gráfica no da un tirón al encenderse la luz de verdad */
   var k = document.createElement('canvas'), C = c, W = w, H = h; k.width = k.height = 420; c = k.getContext('2d'); w = h = 420;
   dibuja(CHISPA + .4, .02); lanza(6, .1); dibuja(ESTALLA + .3, .02); c = C; w = W; h = H; chispas = []; estallo = false;
@@ -95,7 +113,7 @@ function calienta(){                            /* un ensayo invisible: así la 
 }
 function mueve(dt){                             /* la varita va detrás del ratón o del dedo */
   var p = 1 - Math.exp(-dt * 13); x += (mx - x) * p; y += (my - y) * p;
-  mano.style.transform = 'translate(' + (x - lado * PUNTA[0]).toFixed(1) + 'px,' + (y - lado * PUNTA[1] * (mano.naturalHeight / mano.naturalWidth || 1)).toFixed(1) + 'px)';
+  mano.style.transform = 'translate(' + (x - lado * PUNTA[0]).toFixed(1) + 'px,' + (y - lado * PUNTA[1] * razon).toFixed(1) + 'px)';
 }
 function reloj(n){
   var t = (n - t0) / 1000;
@@ -106,11 +124,12 @@ function cuadro(n){
   if (!activa) return;
   var dt = Math.min(.05, (n - antes) / 1000 || 0), t = fase === 'sigue' ? reloj(n) : 0; antes = n; mueve(dt);
   noche.classList.toggle('dice', t > VOZ && t < CHISPA + .35); noche.classList.toggle('luz', t > CHISPA); noche.classList.toggle('sale', t > ESTALLA);
+  if (ligero()) { if (mano.classList.contains('ver')) aligera(t); ensayos = 0; }
   dibuja(t, dt); if (ensayos && mano.classList.contains('ver')) { ensayos--; calienta(); } else if (!t) destello.style.opacity = 0;
   if (t > ESTALLA + .7 && app.inert) { app.inert = false; noche.style.pointerEvents = 'none'; }
   if (t > FIN) quita(); else requestAnimationFrame(cuadro);
 }
-function quita(){ if (!activa) return; activa = false; app.inert = false; raiz.classList.remove('noche'); noche.remove(); destello.remove(); removeEventListener('keydown', tecla, true); }
+function quita(){ if (!activa) return; activa = false; app.inert = false; raiz.classList.remove('noche', 'negra'); noche.remove(); destello.remove(); removeEventListener('keydown', tecla, true); }
 
 function rueda(con, desde){ if (fase === 'sigue') return; fase = 'sigue'; sonido = con; t0 = performance.now() - (con ? musica.currentTime : desde) * 1000; aviso.classList.remove('ver'); }
 function enciende(){                            /* con el toque del visitante el navegador ya deja sonar */
@@ -139,7 +158,7 @@ function empieza(){
   noche.addEventListener('pointermove', function(e){ mx = e.clientX; my = e.clientY - (e.pointerType === 'mouse' ? 0 : 60); });
   noche.addEventListener('click', function(e){ if (e.target.id === 'callado') { quiere = false; apunta(local, 'cuaderno-musica', 'no'); if (window.Papel) Papel.estrena(false); } if (fase === 'espera') enciende(); else salta(); });
   addEventListener('keydown', tecla, true);
-  mano.src = 'img/mano-lumos.webp'; mano.onload = function(){ mano.classList.add('ver'); };
+  mano.src = 'img/mano-lumos.webp'; mano.onload = function(){ razon = mano.naturalHeight / mano.naturalWidth; mano.classList.add('ver'); };
   requestAnimationFrame(cuadro);
   function prueba(){                            /* si el navegador deja sonar sin tocar nada, empieza sola */
     if (document.hidden) { document.addEventListener('visibilitychange', prueba, { once:true }); return; }

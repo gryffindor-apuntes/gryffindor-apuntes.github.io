@@ -1,20 +1,24 @@
-/* La hoja que pasa, como papel de verdad: se fotografía la página, la foto se pega a una malla y la malla se enrolla.
-   Cuatro partes: las fotos de las páginas, la forma del papel, el pintor (WebGL) y el movimiento.
-   Quién la pasa está en js/libro.js (al pulsar o con el dedo) y en js/pliegue.js (al cogerla con el ratón).
-   Si el navegador no deja hacer fotos, Hoja.puede() dice que no y js/libro.js la pasa con tiras, sin este archivo.
+/* La hoja que pasa, como papel de verdad: se fotografía la página y la foto se dobla como una lámina de papel.
+   Aquí están las fotos y quien las pinta; la forma del papel y cómo se mueve, en js/forma.js. Hay dos pintores:
+   · con gráfica, WebGL: la foto se pega a una malla y la malla se enrolla;
+   · sin ella, js/pincel.js, que hace lo mismo punto por punto en un hilo aparte. Hay navegadores que llevan apagada la «aceleración por hardware» y ahí
+     todo lo dibuja el procesador: las capas en 3D van a tirones, así que el cuaderno entero se queda en plano (la clase «ligero» en <html>).
+   Quién pasa la hoja está en js/libro.js (al pulsar o con el dedo) y en js/pliegue.js (al cogerla con el ratón).
+   Si el navegador no deja hacer fotos, Hoja.no() dice que sí y js/libro.js la pasa por su cuenta, sin este archivo.
    Medidas: x va del lomo hacia fuera e y de arriba abajo, igual en las dos páginas; lado es 1 en la derecha y -1 en la izquierda. */
 (function(){
 'use strict';
-var C = null, W = 600, H = 770, PI = Math.PI, VER = (/\?v=\w+/.exec(document.currentScript.src) || [''])[0];
-function lim(x){ return Math.max(0, Math.min(1, x)); }
-function suave(a, b, x){ x = lim((x - a) / (b - a)); return x * x * (3 - 2 * x); }
+var F = window.Forma, NP = F.NP, CON = F.CON, CAMARA = F.CAMARA, lim = F.lim, suave = F.suave, dobla = F.dobla, camino = F.camino, PI = Math.PI;
+var C = null, W = 600, H = 770, VER = (/\?v=\w+/.exec(document.currentScript.src) || [''])[0], raiz = document.documentElement, ligero = false;
+try { ligero = localStorage.getItem('cuaderno-ligero') === 'si'; } catch (e) {} raiz.classList.toggle('ligero', ligero);       /* como la última vez, para no recolocar nada al abrir. Se comprueba siempre, en monta() */
 
 /* ================= Dónde está el libro ================= */
 var marco = { clave:'' };
 function mide(){                                /* la escala, y el lienzo del tamaño de la ventana */
   if (!C) return;
   var m = C.movil(), d = window.devicePixelRatio || 1;
-  if (m) { W = C.libro.clientWidth; H = C.libro.clientHeight; } else { W = C.AP; H = C.AL; }
+  if (m) { W = C.libro.clientWidth; H = C.libro.clientHeight; } else { W = C.AP; H = ligero && C.sitio().h || C.AL; }
+  F.mide(W, H, m); if (ligero) { encuadra(m, d); return; }
   d *= Math.min(1, Math.sqrt(6.2e6 / (innerWidth * innerHeight * d * d))); if (m) d = Math.min(d, 2);      /* en pantallas enormes no hace falta pintar todos los píxeles */
   var e = m ? 1 : C.libro.getBoundingClientRect().width / (2 * W);
   marco = { m:m, e:e, d:d, E:e * d, x:0, y:0, clave:[m, (e * d).toFixed(4), W, H].join() };
@@ -22,13 +26,21 @@ function mide(){                                /* la escala, y el lienzo del ta
   var a = Math.round(innerWidth * d), l = Math.round(innerHeight * d); if (cv.width !== a || cv.height !== l) { cv.width = a; cv.height = l; }
   cv.style.width = a / d + 'px'; cv.style.height = l / d + 'px';
 }
+function encuadra(m, d){                        /* sin gráfica: el lienzo cubre el libro y lo que asoma al volar, y cada punto suyo es uno de la pantalla */
+  var s = C.sitio(), k = Math.min(1, Math.sqrt(1.7e6 / ((m ? 1 : 2) * W * H * s.e * s.e * d * d))), Wd = Math.round(W * s.e * d * k), E = Wd / W, p = E / s.e;      /* k: en pantallas enormes se pinta algo más pequeño y se estira */
+  var ox = m ? Math.round(s.x * p) : Wd + Math.ceil(66 * E), oy = Math.round(s.y * p), an = m ? Math.round(innerWidth * p) : 2 * ox, al = Math.round(innerHeight * p), antes = marco.lienzo;
+  marco = { m:m, e:s.e, d:p, E:E, x:s.x, y:s.y, lienzo:[m, Wd, W, H, ox, oy, an, al].join() }; marco.clave = 'l' + marco.lienzo;
+  if (!obrero || marco.lienzo === antes) return;
+  cv.style.cssText = 'left:' + (s.x - ox / p) + 'px;top:' + (s.y - oy / p) + 'px;width:' + an / p + 'px;height:' + al / p + 'px';
+  var l = hs; hs = []; manda({ q:'marco', W:W, H:H, m:m, E:E, Wd:Wd, Hd:m ? Math.round((s.y + H) * p) - oy : Math.round(H * E), ox:ox, oy:oy, an:an, al:al }); l.forEach(function(h){ if (h.fin) h.fin(); });      /* empieza de cero: las que iban por el aire se dan por posadas */
+}
 function sitio(){ var r = C.libro.getBoundingClientRect(); marco.x = marco.m ? r.left : r.left + r.width / 2; marco.y = r.top; if (!marco.m) marco.e = r.width / (2 * W); }    /* el lomo: al abrir y cerrar el cuaderno se mueve, y al estirar la ventana cambia la escala */
 
 /* ================= Las fotos =================
    Un SVG puede llevar dentro HTML normal, y un SVG se puede pintar en un lienzo. Los dibujos no viajan dentro: se pintan aparte, en su sitio.
    La foto se hace al tamaño exacto de la pantalla: al cambiar la página por su foto no se nota.
    Se piden por número de página. También valen «r12» (la 12, pero de las que están siempre a mano para suplir a otra), «blanca» (el dorso, en el móvil) y «pestanas». */
-var estilo = null, papel = null, fotos = {}, uso = 0, dibujos = {}, taller = null, base = [], pausa = 0, fallos = 0;
+var estilo = null, papel = null, fotos = {}, uso = 0, nf = 0, dibujos = {}, taller = null, base = [], pausa = 0, fallos = 0;
 
 function base64(b){ var s = '', u = new Uint8Array(b); for (var i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }
 function trae(f){ return fetch(f).then(function(r){ if (!r.ok) throw new Error(f); return r.arrayBuffer(); }).then(base64); }
@@ -63,8 +75,13 @@ function prueba(css){                           /* ¿salen bien las fotos? Hay n
   }); }, Promise.resolve(false)).then(function(ya){ if (!ya) throw new Error('las fotos no salen bien'); return css; });
 }
 function lienzo(w, h, f){                       /* un lienzo para dibujar en medidas de hoja */
-  taller = taller || document.createElement('canvas'); var E = marco.E; taller.width = Math.ceil(w * E) + 1; taller.height = Math.ceil(h * E) + 1; f.sx = E / taller.width; f.sy = E / taller.height;
-  var g = taller.getContext('2d'); g.setTransform(E, 0, 0, E, 0, 0); g.imageSmoothingQuality = 'medium'; return g;
+  taller = taller || document.createElement('canvas'); var E = marco.E, b = ligero ? 1 : 0;                   /* js/pincel.js quiere un punto de más todo alrededor */
+  taller.width = Math.ceil(w * E - .01) + 1 + b; taller.height = Math.ceil(h * E - .01) + 1 + b; f.sx = E / taller.width; f.sy = E / taller.height;
+  var g = taller.getContext('2d', { willReadFrequently:ligero }); g.setTransform(E, 0, 0, E, b, b); g.imageSmoothingQuality = 'medium'; return g;
+}
+function entrega(f){                            /* la foto recién hecha, al pintor */
+  if (gl) { f.tex = textura(taller); return; }
+  var d = taller.getContext('2d').getImageData(0, 0, taller.width, taller.height).data.buffer; f.tex = true; manda({ q:'foto', id:f.id, px:d, an:taller.width, al:taller.height }, [d]);
 }
 function degradado(g, x0, x1, ps){ var d = g.createLinearGradient(x0, 0, x1, 0); ps.forEach(function(p){ d.addColorStop(p[0], 'rgba(' + p[1] + ')'); }); return d; }
 
@@ -77,24 +94,24 @@ function firma(p){                              /* lo que cambia en una página 
 }
 function vale(f, i){ return !!f && f.clave === marco.clave && f.firma === firma(pagina(i)); }
 function tiene(i){ return vale(fotos[i], i) && !!fotos[i].tex; }
-function foto(i){                               /* promesa de la foto, ya en la gráfica */
+function foto(i){                               /* promesa de la foto, ya en manos del pintor */
   var f = fotos[i]; if (vale(f, i) && !f.falta) { f.uso = ++uso; return f.va; }
   if (f) olvida(i);
-  f = fotos[i] = { clave:marco.clave, firma:firma(pagina(i)), uso:++uso, tex:null };
-  f.va = reglas().then(function(css){ if (!gl) throw new Error('sin gráfica'); return i === 'blanca' ? blanca(f) : i === 'pestanas' ? pestanas(f, css) : retrata(i, f, css); }).then(function(){ if (fotos[i] === f) recorta(); else tira(f); return f; }, function(e){
+  f = fotos[i] = { id:++nf, clave:marco.clave, firma:firma(pagina(i)), uso:++uso, tex:null };
+  f.va = reglas().then(function(css){ if (!hay()) throw new Error('sin pintor'); return i === 'blanca' ? blanca(f) : i === 'pestanas' ? pestanas(f, css) : retrata(i, f, css); }).then(function(){ if (fotos[i] === f) recorta(); else tira(f); return f; }, function(e){
     if (fotos[i] === f) delete fotos[i]; if (e && e.name === 'SecurityError') apaga(e); throw e; });
   f.va.catch(function(){});
   return f.va;
 }
-function tira(f){ if (!f.tex || !gl) return; if (hs.some(function(h){ return h.cara === f || h.dorso === f; })) f.sobra = true; else { gl.deleteTexture(f.tex); f.tex = null; } }      /* si está en el aire, espera a que se pose */
+function tira(f){ if (!f.tex || !hay()) return; if (hs.some(function(h){ return h.cara === f || h.dorso === f; })) f.sobra = true; else { if (gl) gl.deleteTexture(f.tex); else manda({ q:'olvida', id:f.id }); f.tex = null; } }      /* si está en el aire, espera a que se pose */
 function olvida(i){ var f = fotos[i]; if (f) { delete fotos[i]; tira(f); } }
 function recorta(){                             /* solo se guardan las últimas páginas */
   Object.keys(fotos).filter(function(i){ return fotos[i].tex && !isNaN(i); }).sort(function(a, b){ return fotos[b].uso - fotos[a].uso; }).slice(Math.max(10, Math.min(20, Math.floor(1e8 / (W * H * marco.E * marco.E * 5.3))))).forEach(olvida);
 }
-function blanca(f){ var g = lienzo(W, H, f); g.fillStyle = '#f3e0b2'; g.fillRect(-1, -1, W + 2, H + 2); g.scale(-1, 1); g.drawImage(papel, -W, 0, W, H); f.tex = textura(taller); }
+function blanca(f){ var g = lienzo(W, H, f); g.fillStyle = '#f3e0b2'; g.fillRect(-2, -2, W + 4, H + 4); g.scale(-1, 1); g.drawImage(papel, -W, 0, W, H); entrega(f); }
 function pestanas(f, css){                      /* todas juntas: arriba, como se ven en la derecha; debajo, como se ven en la izquierda */
   var html = CUADERNO.map(function(a, j){ return ['de', 'iz'].map(function(l, k){ return '<div class="pes ' + l + ' a-' + a.id + '" style="left:' + (j * 76 + 12) + 'px;right:auto;top:' + (k * 125 + 12) + 'px">' + C.rotulo(a) + '</div>'; }).join(''); }).join('');
-  return vector(css, html, 76 * CUADERNO.length, 250).then(function(v){ if (!gl) throw new Error('sin gráfica'); lienzo(76 * CUADERNO.length, 250, f).drawImage(v, 0, 0, innerWidth, innerHeight); f.tex = textura(taller); });
+  return vector(css, html, 76 * CUADERNO.length, 250).then(function(v){ if (!hay()) throw new Error('sin pintor'); lienzo(76 * CUADERNO.length, 250, f).drawImage(v, 0, 0, innerWidth, innerHeight); entrega(f); });
 }
 function retrata(i, f, css){
   var m = marco, pega = typeof i === 'string', n = pega ? +i.slice(1) : +i, iz = !m.m && n % 2 === 1, pl = pagina(i), aux = null;
@@ -113,54 +130,33 @@ function retrata(i, f, css){
   c.querySelectorAll('.caja').forEach(function(e, j){ var s = cajas[j].scrollTop; if (m.m) e.style.overflow = 'hidden'; if (!s) return; var d = document.createElement('div'); d.style.transform = 'translateY(' + -s + 'px)'; while (e.firstChild) d.appendChild(e.firstChild); e.appendChild(d); });
   var html = new XMLSerializer().serializeToString(c); if (aux) aux.remove();
   return Promise.all([vector(css, html, W, H), Promise.all(ims.map(function(q){ return dibujo(q.src); }))]).then(function(v){
-    if (!gl || m.clave !== marco.clave) throw new Error('ha cambiado el tamaño');
+    if (!hay() || m.clave !== marco.clave) throw new Error('ha cambiado el tamaño');
     f.falta = v[1].some(function(d){ return !d; });                  /* sin algún dibujo vale para esta vez, pero se repetirá */
-    var g = lienzo(W, H, f); g.fillStyle = '#f3e0b2'; g.fillRect(-1, -1, W + 2, H + 2);
+    var g = lienzo(W, H, f); g.fillStyle = '#f3e0b2'; g.fillRect(-2, -2, W + 4, H + 4);
     if (iz) { g.save(); g.scale(-1, 1); g.drawImage(papel, -W, 0, W, H); g.restore(); } else g.drawImage(papel, 0, 0, W, H);
     function coloca(debajo){ ims.forEach(function(q, j){ var d = v[1][j]; if (!d || q.debajo !== debajo) return; g.save(); if (q.corte) { g.beginPath(); g.rect.apply(g, q.corte); g.clip(); } g.translate(q.x, q.y); if (q.g) g.rotate(q.g); g.drawImage(d, -q.w / 2, -q.h / 2, q.w, q.h); g.restore(); }); }
     coloca(true); g.drawImage(v[0], 0, 0, innerWidth, innerHeight); coloca(false);
     if (!m.m) {                                 /* la sombra del lomo y, en la derecha, la cinta */
       g.fillStyle = iz ? degradado(g, W, W - 54, [[0, '30,10,2,.70'], [.14, '60,28,8,.32'], [.52, '74,38,12,.10'], [1, '74,38,12,0']]) : degradado(g, 0, 54, [[0, '30,10,2,.70'], [.14, '60,28,8,.28'], [.56, '74,38,12,.08'], [1, '74,38,12,0']]);
-      g.fillRect(iz ? W - 54 : 0, 0, 54, H);
+      g.fillRect(iz ? W - 54 : -2, -2, 56, H + 4);
       if (!iz) { for (var b = -22; b < H; b += 50) { g.fillStyle = '#8f1d24'; g.fillRect(4, b, 17, 34); g.fillStyle = '#d9a53c'; g.fillRect(4, b + 34, 17, 16); } g.fillStyle = degradado(g, 4, 21, [[0, '0,0,0,.35'], [.35, '0,0,0,0'], [.7, '0,0,0,0'], [1, '0,0,0,.3']]); g.fillRect(4, 0, 17, H); }
     }
-    f.tex = textura(taller);
+    entrega(f);
   });
 }
 /* Lo que tiene que estar siempre a mano: unas páginas cualesquiera para las que pasan volando y no da tiempo a leer, el dorso y las pestañas. */
 function surte(){
   var l = C.hojas(), v = []; [12, 60, 108].forEach(function(i){ while (l[i] && l[i].tipo !== 'texto') i += 2; if (l[i]) v.push('r' + i, 'r' + (marco.m ? i : i + 1)); }); v.push(marco.m ? 'blanca' : 'pestanas');
   base.forEach(function(i){ if (v.indexOf(i) < 0) olvida(i); }); base = v;
-  return v.reduce(function(p, i){ return p.then(function(){ return foto(i); }); }, Promise.resolve()).then(function(){ fallos = 0; C.prepara(); }, function(e){
-    if (!gl || /tamaño/.test(e.message)) return;                              /* si ha cambiado el tamaño, ya se está repitiendo */
-    if (location.protocol !== 'file:' && !/no salen/.test(e.message) && ++fallos < 3) { setTimeout(function(){ if (gl) surte(); }, 4000 * fallos); return; }     /* la red, que ha fallado: se prueba otra vez */
+  return v.reduce(function(p, i){ return p.then(function(){ return foto(i); }); }, Promise.resolve()).then(function(){ fallos = 0; if (obrero) manda({ q:'ensaya', f:base.slice(0, 2).map(function(i){ return fotos[i].id; }) }); C.prepara(); }, function(e){
+    if (!hay() || /tamaño/.test(e.message)) return;                              /* si ha cambiado el tamaño, ya se está repitiendo */
+    if (location.protocol !== 'file:' && !/no salen/.test(e.message) && ++fallos < 3) { setTimeout(function(){ if (hay()) surte(); }, 4000 * fallos); return; }     /* la red, que ha fallado: se prueba otra vez */
     apaga(e);                                    /* al abrir el archivo directamente, sin servidor, el navegador no deja leer la hoja de estilos */
   });
 }
 function depega(par, n){ return base[(n || 0) % 3 * 2 + (par ? 0 : 1)]; }                                 /* una página cualquiera, para la derecha (par) o la izquierda */
 
-/* ================= La forma del papel =================
-   Se agarra un punto del borde (g) y se lleva a otro sitio (q). El papel no se arruga: se enrolla alrededor de un rodillo invisible,
-   perpendicular al camino. Hasta el rodillo está plano, luego se dobla a lo largo de w y lo que sobra sigue recto. */
-var NP = 48, CON = .55;                         /* CON: cuánto se concentra la curva en el centro del doblez */
-function perfila(h, w, fi){                     /* X, Z y el ángulo a lo largo del doblez */
-  var t = h.perfil, x = 0, z = 0, c0 = 1, s0 = 0, d = w / NP;
-  for (var k = 1; k <= NP; k++) { var q = k / NP, f = fi * (q - CON * Math.sin(2 * PI * q) / (2 * PI)), c = Math.cos(f), s = Math.sin(f); x += (c + c0) / 2 * d; z += (s + s0) / 2 * d; c0 = c; s0 = s; t[k * 3] = x; t[k * 3 + 1] = z; t[k * 3 + 2] = f; }
-  h.xw = x; h.zw = z;
-}
-function dobla(h){
-  var g = h.g, q = h.q, dx = g[0] - q[0], dy = g[1] - q[1], l = Math.max(.001, Math.hypot(dx, dy)), nx = dx / l, ny = dy / l, t = Math.min(1, l / (2 * W)), P = h.perfil, s = 0, fi = PI;
-  var tope = Math.max(.5, nx * g[0] + Math.min(ny * g[1], ny * (g[1] - H)));                              /* la hoja no se despega del lomo: si va justa, el rollo se aprieta */
-  var w = Math.max(.5, Math.min(Math.max(8, 2 * tope - l), h.rollo * W * Math.pow(Math.sin(PI * Math.min(.99999, t)), .8))), cae = 1.35 * (1 - suave(.30, .93, t));     /* cae: a qué altura va el borde, comparada con la del rollo */
-  for (var v = 0; v < 3; v++) {
-    perfila(h, w, fi); var corto = w - h.xw;
-    if (l >= corto) s = w + (l - corto) / Math.max(.2, 1 - Math.cos(fi));
-    else for (var k = 1; k <= NP; k++) { var d1 = k / NP * w - P[k * 3]; if (d1 >= l) { var d0 = (k - 1) / NP * w - P[k * 3 - 3]; s = (k - 1 + (l - d0) / Math.max(1e-6, d1 - d0)) / NP * w; break; } }
-    s = Math.min(s, tope); fi = PI + Math.max(-.45, Math.min(.45, h.zw * (1 - cae) / (Math.max(0, s - w) + 70)));
-  }
-  h.n = [nx, ny]; h.a = [g[0] - nx * s, g[1] - ny * s]; h.w = w; h.fi = fi; h.t = t;
-  h.zg = s > w ? h.zw + (s - w) * Math.sin(fi) : P[Math.min(NP, Math.round(s / w * NP)) * 3 + 1];         /* a qué altura queda el punto agarrado */
-}
+/* ================= Dos cuentas que solo hacen falta con gráfica ================= */
 function rollo(p){                              /* para la hoja de tiras: qué ángulo lleva el papel a cada distancia del lomo (de 0 a 1) cuando va por la parte p del camino */
   var h = { g:[W, H / 2], q:[W - 2 * W * p, H / 2], rollo:.86, perfil:new Float32Array((NP + 1) * 3) }; dobla(h);
   return function(u){ var q = lim((u * W - h.a[0]) / h.w); return h.fi * (q - CON * Math.sin(2 * PI * q) / (2 * PI)); };
@@ -173,8 +169,9 @@ function corta(h){                              /* de la página de verdad se de
 }
 
 /* ================= El pintor ================= */
-var gl = null, cv = null, prog = null, malla = null, umbra = null, hs = [], raf = 0, antes = 0, aniso = null, roto = false, serie = 0;
-var MX = 84, MY = 40, UX = 288, UY = 192, CAMARA = 2100, LEJOS = 62, CERCA = 17;     /* malla, tamaño de la sombra, distancia del ojo y cuánto se difumina la sombra de lo alto y de lo que toca */
+var gl = null, obrero = null, hilo = null, cv = null, prog = null, malla = null, umbra = null, hs = [], raf = 0, antes = 0, aniso = null, roto = false, serie = 0;     /* gl: el de la gráfica. obrero: el del hilo aparte, cuando ya está listo */
+function hay(){ return !!gl || !!obrero; }
+var MX = 84, MY = 40, UX = 288, UY = 192, LEJOS = 62, CERCA = 17;     /* malla, tamaño de la sombra y cuánto se difumina la sombra de lo alto y de lo que toca */
 var CAB = '#version 300 es\nprecision highp float;\n';
 var VHOJA = CAB + 'in vec2 m;uniform vec4 trozo,pli,dob,cam,vista,suel,aire;uniform vec3 perfil[' + (NP + 1) + '];uniform vec2 capas;out vec2 pag,pie;out float s,alt;' +
   'void main(){vec2 p=trozo.xy+m*trozo.zw;s=dot(p-pli.xy,pli.zw);float X=s,Z=0.,f=0.;' +
@@ -206,11 +203,16 @@ function textura(c){
   if (aniso) gl.texParameterf(T, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   return t;
 }
-function monta(){                               /* la gráfica, una sola vez. Los programas se compilan por su cuenta, sin frenar la página */
+function nuevoLienzo(){ var c = document.createElement('canvas'); c.id = 'papel'; c.setAttribute('aria-hidden', 'true'); return c; }
+function aligera(si){                           /* el cuaderno, en plano o como siempre */
+  if (ligero === si) return; ligero = si; taller = null; raiz.classList.toggle('ligero', si); try { localStorage.setItem('cuaderno-ligero', si ? 'si' : 'no'); } catch (e) {}
+  C.encaja(); mide();
+}
+function monta(){                               /* el pintor, una sola vez. Los programas de la gráfica se compilan por su cuenta, sin frenar la página */
   if (cv || roto) return;
   try {
-    var mio = cv = document.createElement('canvas'); cv.id = 'papel'; cv.setAttribute('aria-hidden', 'true');
-    var g = cv.getContext('webgl2', { alpha:true, antialias:true, depth:true, premultipliedAlpha:true, failIfMajorPerformanceCaveat:true }); if (!g) throw new Error('no hay WebGL 2');
+    var mio = cv = nuevoLienzo();
+    var g = cv.getContext('webgl2', { alpha:true, antialias:true, depth:true, premultipliedAlpha:true, failIfMajorPerformanceCaveat:true }); aligera(!g); if (!g) { contrata(); return; }
     var tarde = g.getExtension('KHR_parallel_shader_compile'), ps = [[VHOJA, FHOJA], [VHOJA, FALTO], [VCAJA, FBORRA], [VCAJA, FCAE]].map(function(x){
       var p = g.createProgram(); [g.VERTEX_SHADER, g.FRAGMENT_SHADER].forEach(function(t, i){ var s = g.createShader(t); g.shaderSource(s, x[i]); g.compileShader(s); g.attachShader(p, s); }); g.bindAttribLocation(p, 0, 'm'); g.linkProgram(p); return p; });
     cv.addEventListener('webglcontextlost', function(e){ e.preventDefault(); mio.remove(); if (cv === mio) deja(); });          /* la siguiente vez se monta de nuevo */
@@ -223,6 +225,23 @@ function monta(){                               /* la gráfica, una sola vez. Lo
     })();
   } catch (e) { apaga(e); }
 }
+function contrata(){                            /* sin gráfica: js/pincel.js se queda con el lienzo y lo pinta desde su hilo */
+  if (!window.Worker || !cv.transferControlToOffscreen) throw new Error('no hay gráfica, ni manera de pintar en un hilo aparte');
+  var mio = cv = nuevoLienzo(), l = cv.transferControlToOffscreen(); hilo = new Worker('js/pincel.js' + VER); var yo = hilo;
+  hilo.onerror = function(e){ if (hilo === yo) apaga(new Error(e.message || 'el pintor no arranca')); };
+  hilo.onmessage = function(e){
+    var d = e.data, h; if (hilo !== yo) return;
+    if (d.q === 'listo') { obrero = yo; marco.lienzo = ''; mide(); surte(); }
+    else if (d.q === 'pintado') d.n.forEach(cumple);
+    else if (d.q === 'posada') { h = hs.filter(function(h){ return h.id === d.id; })[0]; if (h && h.fin && h.orden === d.n) h.fin(); }
+    else if (d.q === 'cuenta' && Hoja.cuenta.va) Hoja.cuenta.va(d.c);
+  };
+  document.querySelector('.app').appendChild(mio); hilo.postMessage({ q:'lienzo', cv:l }, [l]);
+}
+function manda(o, con){ obrero.postMessage(o, con || []); }
+var esperan = {}, na = 0;
+function cumple(n){ var f = esperan[n]; delete esperan[n]; if (f) f(); }
+function tras(f){ if (!obrero) { f(); return; } esperan[++na] = f; manda({ q:'avisa', n:na }); }              /* f, cuando lo que se acaba de mandar pintar ya se vea. Con gráfica, la página y la hoja salen en el mismo fotograma */
 function remata(g, ps){
   prog = ps.map(function(p){
     if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p) || 'no compila');
@@ -242,8 +261,11 @@ function ensaya(){                              /* la primera vez que se pinta a
   var c = document.createElement('canvas'); c.width = c.height = 4; c.getContext('2d').fillRect(0, 0, 4, 4); var f = { tex:textura(c), sx:1, sy:1 }, h = hace({ lado:1 }); h.cara = h.dorso = f; h.q = [W / 2, H * .7];
   hs = [h]; pinta(); hs = []; pinta(); gl.deleteTexture(f.tex);
 }
-function deja(){ var l = hs; gl = cv = null; fotos = {}; base = []; hs = []; l.forEach(function(h){ if (h.dom) h.dom.style.clipPath = ''; if (h.fin) h.fin(); }); }       /* sin gráfica: las que iban por el aire se dan por posadas */
-function apaga(e){ roto = true; if (cv) cv.remove(); deja(); if (window.console) console.info('La hoja se pasa con tiras:', e.message); if (C) C.prepara(); }
+function deja(){                                /* se ha quedado sin pintor: las que iban por el aire se dan por posadas */
+  var l = hs, e = esperan; if (hilo) hilo.terminate(); gl = cv = hilo = obrero = null; fotos = {}; base = []; hs = []; esperan = {}; Object.keys(e).forEach(function(n){ e[n](); });
+  l.forEach(function(h){ if (h.dom) h.dom.style.clipPath = ''; if (h.fin) h.fin(); });
+}
+function apaga(e){ roto = true; if (cv) cv.remove(); deja(); if (window.console) console.info('La hoja se pasa sin papel:', e.message); if (C) C.prepara(); }
 
 function pon(p, h, trozo){ var u = p.u; gl.uniform4fv(u.trozo, trozo); gl.uniform4f(u.pli, h.a[0], h.a[1], h.n[0], h.n[1]); gl.uniform4f(u.dob, h.w, h.fi, 0, h.lado); gl.uniform3fv(u.perfil, h.perfil); gl.uniform2fv(u.capas, h.capas); gl.uniform4fv(u.aire, h.aire); gl.drawElements(gl.TRIANGLES, malla.n, gl.UNSIGNED_SHORT, 0); }
 function usa(b, ix){ gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); if (ix) gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, malla.i); }
@@ -295,60 +317,44 @@ function cuadro(t){
   hs.slice().forEach(function(h){ h.aire[3] += dt * 7; if (h.paso) h.paso(dt); });
   pinta(); if (hs.some(function(h){ return h.paso; })) raf = raf || requestAnimationFrame(cuadro);
 }
-function soltura(x){                            /* arranca suave, corre en medio y se posa despacio */
-  var a = 0, b = 1, m = x; for (var i = 0; i < 16; i++) { m = (a + b) / 2; if (3 * (1 - m) * (1 - m) * m * .30 + 3 * (1 - m) * m * m * .36 + m * m * m < x) a = m; else b = m; }
-  return 3 * (1 - m) * (1 - m) * m * .09 + 3 * (1 - m) * m * m + m * m * m;
-}
-function camino(h, t){                          /* por dónde lleva la esquina una mano que pasa la hoja: t de 0 (en su sitio) a 1 (al otro lado) */
-  var l = 2 * W * t; h.q[0] = h.g[0] - l; h.q[1] = h.g[1] + (h.g[1] > H / 2 ? -1 : 1) * l * Math.tan(h.tuerce * Math.pow(1 - t, 1.6));
-}
 function hace(o){
-  return { lado:o.lado, g:o.g || [W, H], q:(o.g || [W, H]).slice(), pes:o.pes || [], asoma:o.asoma, dom:o.dom || null, rollo:.62 + Math.random() * .05, tuerce:.60 + Math.random() * .13, capas:[-serie * .5, serie * .5], aire:[4 * W / 600, .0075, .0105, serie * 2 + Math.random() * 3], perfil:new Float32Array((NP + 1) * 3), paso:null, fin:null };
+  var h = F.hace({ lado:o.lado, g:o.g || [W, H], rollo:.62 + Math.random() * .05, tuerce:.60 + Math.random() * .13 });
+  h.pes = o.pes || []; h.asoma = o.asoma; h.dom = !ligero && o.dom || null; h.capas = [-serie * .5, serie * .5]; h.aire = [4 * W / 600, .0075, .0105, serie * 2 + Math.random() * 3]; h.fin = null; return h;
 }
+var nh = 0;
 function nueva(o){                              /* una hoja: lado, cara y dorso (qué fotos), g (por dónde se coge), pes (sus pestañas), dom (la página de verdad, si se sigue viendo) */
   if (!hs.length) serie = 0;
-  var h = hace(o); if (o.vuelta) h.capas.reverse(); [o.cara, o.dorso].forEach(function(i){ if (!tiene(i)) foto(i); }); h.cara = fotos[o.cara]; h.dorso = fotos[o.dorso]; serie++; hs.push(h); anda(); return h;
+  var h = hace(o); if (o.vuelta) h.capas.reverse(); [o.cara, o.dorso].forEach(function(i){ if (!tiene(i)) foto(i); }); h.cara = fotos[o.cara]; h.dorso = fotos[o.dorso]; serie++; hs.push(h);
+  function id(i){ var f = fotos[i]; return f ? f.id : 0; }
+  if (obrero) { h.id = ++nh; h.orden = 0; manda({ q:'nueva', id:h.id, lado:h.lado, g:h.g, rollo:h.rollo, tuerce:h.tuerce, cara:h.cara.id, dorso:h.dorso.id, supl:[id(depega(marco.m || h.lado > 0)), id(depega(!marco.m && h.lado < 0))], pes:h.pes, asoma:h.asoma, capas:h.capas, atlas:id('pestanas') }); }
+  anda(); return h;
 }
 function quita(h){
-  var i = hs.indexOf(h); if (i < 0) return; hs.splice(i, 1); if (h.dom) h.dom.style.clipPath = '';
+  var i = hs.indexOf(h); if (i < 0) return; hs.splice(i, 1); if (h.dom) h.dom.style.clipPath = ''; if (obrero) manda({ q:'quita', id:h.id });
   [h.cara, h.dorso].forEach(function(f){ if (f.sobra) { f.sobra = false; tira(f); } }); if (hs.length) anda(); else pinta();
 }
 function lleva(h, v){                           /* la mano está en v, tal y como se ve: el papel en alto se ve más grande y hay que descontarlo */
   var c = marco.m ? W / 2 : 0; for (var i = 0; i < 2; i++) { var k = 1 - (h.zg || 0) / CAMARA; h.q = [Math.min(h.g[0] - .01, c + (v[0] - c) * k), H / 2 + (v[1] - H / 2) * k]; if (!i) dobla(h); }
+  if (obrero) { dobla(h); manda({ q:'pon', id:h.id, p:h.q }); }
 }
-/* El mando de una hoja que pasa sola. Se maneja como una animación del navegador, que es lo que espera js/libro.js.
-   vuelta: en el móvil, la hoja que viene de fuera hace el camino al revés. */
-function vuela(h, dura, vuelta){
-  var t = vuelta ? 1 : 0, tau = 0, dir = 1, ritmo = 1, mano = false, v = 0, dy = 0, m = { onfinish:null };
-  function fin(){ h.paso = null; if (m.onfinish) m.onfinish(); }
-  function pon(){ camino(h, t); h.q[1] += dy; }
-  function solo(dt){ tau = lim(tau + dir * ritmo * dt * 1000 / dura); var k = soltura(tau); t = vuelta ? 1 - k : k; pon(); if (tau === (dir > 0 ? 1 : 0)) fin(); }
-  function muelle(dt){                          /* al soltarla sigue con la velocidad que llevaba el dedo */
-    var meta = dir > 0 !== !!vuelta ? 1 : 0, w = 10 * ritmo, e = Math.exp(-w * dt), d = t - meta, u = (v + w * d) * dt; t = meta + (d + u) * e; v = (v - w * u) * e; dy *= e;
-    var ya = Math.abs(t - meta) < .002 && Math.abs(v) < .04 || t < 0 || t > 1; if (ya) { t = meta; dy = 0; } pon(); if (ya) fin(); }
-  h.fin = fin;
-  m.play = function(){ h.paso = mano ? muelle : solo; anda(); };
-  m.pause = m.cancel = function(){ h.paso = null; };
-  m.reverse = function(){ dir = -dir; m.play(); };
-  m.updatePlaybackRate = function(r){ ritmo = r; };
-  m.finish = function(){ h.paso = null; t = dir > 0 !== !!vuelta ? 1 : 0; dy = 0; pon(); anda(); };
-  m.lleva = function(x, y, dt){                 /* x: dónde está el dedo, medido como la página; y: cuánto ha subido o bajado */
-    var c = W / 2, a = t; mano = true; h.paso = null; t = lim((W - c - (x - c) * (1 - (h.zg || 0) / CAMARA)) / (2 * W)); dy = y; if (dt > 0) v = v * .5 + (t - a) / dt * 500; pon(); anda(); return t; };
-  m.para = function(){ v = 0; };
-  pon(); m.play(); return m;
+function vuela(h, dura, vuelta){                /* el mando de una hoja que pasa sola: lo que dice js/forma.js. Sin gráfica, quien la mueve es el pintor y aquí solo se le pasan las órdenes */
+  if (!obrero) return F.vuela(h, dura, vuelta, anda);
+  var m = { onfinish:null }; h.fin = function(){ h.fin = null; if (m.onfinish) m.onfinish(); }; var fin = h.fin;
+  ['play', 'pause', 'cancel', 'reverse', 'updatePlaybackRate', 'finish', 'lleva', 'para'].forEach(function(f){ m[f] = function(){ h.fin = fin; if (obrero) manda({ q:'orden', id:h.id, n:++h.orden, f:f, a:Array.prototype.slice.call(arguments) }); }; });
+  manda({ q:'vuela', id:h.id, dura:dura, vuelta:!!vuelta }); return m;
 }
 
 /* ================= Con el resto del cuaderno ================= */
 document.addEventListener('cuaderno-monta', function(){
-  var primera = !C; C = window.Cuaderno; mide(); if (hs.length) { hs = []; pinta(); }
+  var primera = !C; C = window.Cuaderno; mide(); if (hs.length) { if (obrero) hs.forEach(function(h){ manda({ q:'quita', id:h.id }); }); hs = []; pinta(); }
   Object.keys(fotos).forEach(function(i){ if (!isNaN(i)) olvida(i); });
-  if (primera) (window.requestIdleCallback || setTimeout)(monta); else if (gl) surte();
+  if (primera) (window.requestIdleCallback || setTimeout)(monta); else if (hay()) surte();
 });
-var rel; addEventListener('resize', function(){ clearTimeout(rel); rel = setTimeout(function(){ if (!C) return; var k = marco.clave; mide(); if (gl && marco.clave !== k) surte(); }, 200); });
+var rel; addEventListener('resize', function(){ clearTimeout(rel); rel = setTimeout(function(){ if (!C) return; var k = marco.clave; mide(); if (hay() && marco.clave !== k) surte(); }, 200); });
 /* si la página cambia mientras se lee (una respuesta destapada, el desplazamiento en el móvil) su foto se repite en cuanto hay un rato muerto */
-var luego; function cambia(){ if (!gl) return; clearTimeout(luego); luego = setTimeout(function(){ if (C.quieto()) C.prepara(); }, 200); }
+var luego; function cambia(){ if (!hay()) return; clearTimeout(luego); luego = setTimeout(function(){ if (C.quieto()) C.prepara(); }, 200); }
 document.addEventListener('scroll', cambia, { capture:true, passive:true });
 document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('.resp')) cambia(); });
 
-window.Hoja = { no:function(){ return roto; }, puede:function(){ if (!cv && !roto && C) monta(); return !!gl && base.length > 0 && base.every(function(i){ return fotos[i] && fotos[i].tex; }); }, foto:foto, tiene:tiene, olvida:olvida, depega:depega, nueva:nueva, quita:quita, lleva:lleva, vuela:vuela, camino:camino, rollo:rollo, anda:anda, pinta:pinta, mide:mide, hojas:function(){ return hs; }, marco:function(){ return marco; }, fotos:function(){ return fotos; } };
+window.Hoja = { no:function(){ return roto; }, ligero:function(){ return ligero; }, tras:tras, puede:function(){ if (!cv && !roto && C) monta(); return hay() && base.length > 0 && base.every(function(i){ return fotos[i] && fotos[i].tex; }); }, foto:foto, tiene:tiene, olvida:olvida, depega:depega, nueva:nueva, quita:quita, lleva:lleva, vuela:vuela, camino:camino, rollo:rollo, anda:anda, pinta:pinta, mide:mide, hojas:function(){ return hs; }, marco:function(){ return marco; }, fotos:function(){ return fotos; }, cuenta:function(){ return new Promise(function(r){ if (!obrero) { r(null); return; } Hoja.cuenta.va = r; manda({ q:'cuenta' }); }); } };
 })();

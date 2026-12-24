@@ -8,8 +8,10 @@
 var C, W, H, FUERA = 62;                        /* FUERA: lo que asoman las pestañas por el borde */
 var p = null, solapas = {}, caida = null, reloj = 0, antes = 0, pulsa = null;
 
-function puede(s){ var i = C.pos(); return C.anima() && !C.movil() && C.quieto() && (s > 0 ? i > 0 && i + 2 < C.hojas().length : i > 2); }
+function puede(s){ var i = C.pos(); if (plano() && ligero()) return false; return C.anima() && !C.movil() && C.quieto() && (s > 0 ? i > 0 && i + 2 < C.hojas().length : i > 2); }
 function plano(){ return !window.Hoja || Hoja.no(); }                          /* sin papel de verdad: se dobla en plano */
+function ligero(){ return !!window.Hoja && Hoja.ligero(); }                    /* sin gráfica: la hoja la pinta otro hilo, y la página de debajo cambia cuando ya se ve */
+function luego(ms, f){ if (ligero()) setTimeout(f, ms); else f(); }
 function nodo(clase, papa){ var d = document.createElement('div'); d.className = clase; if (papa) papa.appendChild(d); return d; }
 
 /* ---------- La hoja de detrás, pintada de antemano y guardada debajo del libro ---------- */
@@ -86,10 +88,13 @@ function coge(s, gy, modo){                     /* gy: a qué altura del borde s
   var caja = C.libro.querySelector('.lado-' + lado), lista = C.lista(s > 0 ? i : i > 2 ? i - 2 : 0, s > 0 ? i + 2 : i), pes = cruzan(s);
   p = { s:s, g:[W, gy], q:[W, gy], v:[0, 0], a:[W, gy], modo:modo, dorso:d, frente:caja.querySelector(':scope>.pl:not(.oculta)'), debajo:caja.querySelector(':scope>.pl[data-h="' + debajo + '"]'), lista:lista && lista.raiz, copias:[], va:0, z:0 };
   if (p.lista) p.lista.style.transform = 'translateZ(-9px) rotateY(' + (s > 0 ? '.1' : '-180.1') + 'deg)';   /* la hoja preparada para volar se aparta: ahora por el hueco se ve la siguiente */
-  p.debajo.style.transform = 'translateZ(0)'; p.debajo.style.zIndex = -2;      /* a ras de la de encima, pero detrás */
-  if (pes.length) C.libro.querySelectorAll('.pestanas .pes').forEach(function(t, j){ if (pes.indexOf(j) > -1) t.classList.add('volando'); });
+  function destapa(){                           /* deja ver la página siguiente, y esconde las pestañas que se van con la hoja */
+    if (d || !ligero()) { p.debajo.style.transform = 'translateZ(0)'; p.debajo.style.zIndex = -2; } else p.debajo.style.zIndex = 3;      /* a ras de la de encima, pero detrás; en ligero, por delante, que la de encima ya la pinta la hoja */
+    if (pes.length) C.libro.querySelectorAll('.pestanas .pes').forEach(function(t, j){ if (pes.indexOf(j) > -1) t.classList.add('volando'); });
+  }
   C.mesa.style.cursor = 'grab';
-  if (!d) { p.hoja = Hoja.nueva({ lado:s, cara:cara, dorso:s > 0 ? i + 2 : i - 1, g:p.g, pes:pes, asoma:C.seccion(s > 0 ? i + 2 : i), dom:p.frente }); return true; }
+  if (!d) { var yo = p; p.hoja = Hoja.nueva({ lado:s, cara:cara, dorso:s > 0 ? i + 2 : i - 1, g:p.g, pes:pes, asoma:C.seccion(s > 0 ? i + 2 : i), dom:p.frente }); Hoja.tras(function(){ if (p === yo) destapa(); }); return true; }
+  destapa();
   pes.forEach(function(j){ var t = pestana(j, s > 0 ? 'de' : 'iz'); p.copias.push(t); p.frente.appendChild(t); });
   if (!caida) { caida = nodo('caida'); C.libro.insertBefore(caida, C.libro.querySelector('.lomo')); }
   p.caida = caida; p.sombra = caja.querySelector(':scope>.hueco-p'); if (!p.sombra) { p.sombra = nodo('hueco-p', caja); nodo('', p.sombra); }
@@ -103,12 +108,12 @@ function limpia(){                              /* todo como estaba */
   C.libro.classList.remove('plegando'); C.mesa.style.cursor = ''; if (x.dorso) { x.sombra.style.display = x.caida.style.display = 'none'; x.dorso.nodo.classList.remove('cogida'); }
   return x;
 }
-function vuelve(){ var x = limpia(); if (x && x.hoja) Hoja.quita(x.hoja); else if (x) guarda(x.dorso); }
+function vuelve(){ var x = limpia(); if (x && x.hoja) luego(90, function(){ Hoja.quita(x.hoja); }); else if (x) guarda(x.dorso); }
 function llega(){                               /* la hoja ya está al otro lado: la de verdad ocupa su sitio debajo y la que ha volado se retira */
   var s = p.s, b = C.pos() + 2 * s, x = limpia();
   solapas[s] = null; C.aterriza(b);
   var ims = Array.prototype.map.call(C.libro.querySelectorAll('.pl:not(.oculta) img'), function(i){ return i.decode ? i.decode().catch(function(){}) : 0; });
-  Promise.race([Promise.all(ims), new Promise(function(r){ setTimeout(r, 200); })]).then(function(){ requestAnimationFrame(function(){ if (x.hoja) Hoja.quita(x.hoja); else x.dorso.nodo.remove(); }); });
+  Promise.race([Promise.all(ims), new Promise(function(r){ setTimeout(r, 200); })]).then(function(){ requestAnimationFrame(function(){ if (x.hoja) luego(130, function(){ Hoja.quita(x.hoja); }); else x.dorso.nodo.remove(); }); });
 }
 function acaba(suave){                          /* sola hasta el otro lado, con un poco de vuelo */
   var arriba = p.g[1] < H / 2 ? 1 : -1, lejos = Math.hypot(p.q[0] + W, p.q[1] - p.g[1]) / (2 * W);

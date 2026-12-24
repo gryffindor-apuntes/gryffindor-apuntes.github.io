@@ -30,7 +30,7 @@ var OPS = {
   nox:{ lee:function(){ return Nox.noche(); }, cambia:function(v){ Nox.cambia(v); } },
   musica:{ lee:function(){ return document.getElementById('musica').getAttribute('aria-pressed') === 'true'; }, cambia:function(){ document.getElementById('musica').click(); } },
   papel:{ lee:function(){ return Papel.quiere(); }, cambia:function(v){ Papel.pon(v); } },
-  anima:{ lee:function(){ return C.anima(); }, cambia:function(v){ C.anda(v); } }
+  anima:{ lee:function(){ return Cuaderno.anima(); }, cambia:function(v){ Cuaderno.anda(v); } }
 };
 function rotula(){ d.querySelectorAll('[role=switch]').forEach(function(b){ b.setAttribute('aria-checked', OPS[b.dataset.op].lee()); }); }
 document.getElementById('mas').addEventListener('click', function(){ C = window.Cuaderno; if (!C) return; rotula(); d.dispatchEvent(new Event('abre')); var r = this.getBoundingClientRect(); d.style.right = C.movil() ? '' : Math.max(10, innerWidth - r.right - 60) + 'px'; d.showModal(); });
