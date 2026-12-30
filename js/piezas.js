@@ -1,9 +1,10 @@
 /* Piezas con las que se escriben las lecciones (contenido/…). */
-var CUADERNO = [], HECHIZOS = [];
+var CUADERNO = [], HECHIZOS = [], GRACIAS = [];
 
 function asignatura(a){ a.lecciones = []; a.corto = a.corto || a.nombre; CUADERNO.push(a); }
 function leccion(id, l){ CUADERNO.find(function(a){ return a.id === id; }).lecciones.push(l); }
 function hechizos(lista){ HECHIZOS = lista; }
+function gracias(lista){ GRACIAS = lista; }
 
 /* Dibujo de img/dib/<nombre>.webp a un ancho en píxeles de página */
 function dib(nombre, ancho, alt){
@@ -36,4 +37,22 @@ function escalaPH(){
 function angulo(){
   var t = MEDIDAS['tierra'] ? 'img/dib/tierra.webp' : '', l = 'img/dib/luna-llena.webp';
   return '<figure><svg class="angulo" viewBox="0 0 460 110" role="img" aria-label="El ángulo theta con el que se ve la Luna desde la Tierra"><path d="M50 58L402 18M50 58L402 92" stroke="#2b1910" stroke-width="1.500" fill="none"/><path d="M158 45.700Q163 57 158 68.400" stroke="#9b1c22" stroke-width="2.200" fill="none"/><text x="180" y="64">θ</text><image href="' + t + '" x="12" y="22" width="72" height="72"/><image href="' + l + '" x="366" y="18" width="74" height="74"/></svg></figure>';
+}
+
+/* Movimientos de varita. [cómo es, trazo, punto donde empieza, flechas (x, y, ángulo, tamaño), lo que se dibuja alrededor] */
+var GESTOS = {
+  giro:['un círculo', 'M70 12C94 12 108 27 108 48C108 70 92 84 70 84C48 84 32 69 32 48C32 31 42 19 55 14.500', [70,12], [[56,14,-24]]],
+  muneca:['un gesto corto hacia arriba', 'M52 70C54 54 66 40 88 33', [52,70], [[89,32.500,-18]], 'M34 62C35 48 42 36 53 28M96 52C92 62 84 70 74 75'],
+  barrido:['de un lado a otro', 'M20 56Q70 24 120 56', 0, [[18.500,57,147],[121.500,57,33]]],
+  golpe:['un gesto rápido que acaba en seco', 'M34 16L80 62', [34,16], [[82,64,45]], 'M96 78L108 90M100 66L116 70M84 82L88 97M98 54L112 50M70 80L62 92'],
+  estocada:['una línea recta hacia el objetivo', 'M12 48H86', [12,48], [[89,48,0]], 'M112 27A21 21 0 1 0 112.100 27M112 38A10 10 0 1 0 112.100 38'],
+  ondulacion:['una onda', 'M12 54C22 24 34 24 43 48S64 78 74 50S95 22 105 46Q109 56 115 60', [12,54], [[118,62,30]]],
+  espiral:['una espiral que se cierra hacia dentro', 'M31.9 72.5C30.7 69.7 25.5 61.4 24.6 55.6C23.6 49.9 24.4 43.5 26.4 38.2C28.4 32.8 32.2 27.5 36.6 23.5C41.0 19.6 47.0 16.3 52.8 14.5C58.5 12.6 65.3 11.9 71.3 12.4C77.3 12.9 83.5 14.8 88.5 17.4C93.5 20.0 98.0 23.9 101.1 28.0C104.1 32.1 106.2 37.1 106.8 41.8C107.5 46.5 106.8 51.6 105.1 55.9C103.4 60.2 100.3 64.5 96.7 67.6C93.1 70.7 88.3 73.2 83.7 74.6C79.1 76.0 73.7 76.5 69.0 76.0C64.3 75.6 59.4 74.0 55.5 71.9C51.7 69.8 48.2 66.7 45.9 63.5C43.6 60.3 42.2 56.3 41.8 52.8C41.3 49.2 42.0 45.2 43.4 42.0C44.7 38.8 47.2 35.6 50.0 33.3C52.7 31.0 56.4 29.2 59.9 28.3C63.3 27.3 67.3 27.1 70.8 27.5C74.2 27.9 77.7 29.2 80.4 30.8C83.1 32.4 85.5 34.7 87.0 37.0C88.6 39.3 89.5 42.2 89.6 44.7C89.8 47.2 89.2 49.9 88.2 52.1C87.1 54.3 85.3 56.3 83.3 57.8C81.4 59.2 78.9 60.3 76.6 60.8C74.3 61.3 71.7 61.3 69.5 60.9C67.4 60.5 65.2 59.6 63.6 58.5C62.1 57.4 60.8 55.9 60.0 54.5C59.2 53.0 58.9 51.3 59.0 49.9C59.0 48.4 59.6 46.9 60.3 45.8C61.1 44.7 62.8 43.6 63.3 43.1', [32,73], [[63.3,43.1,-42,.75]]]
+};
+function gesto(nombre, ancho){
+  var g = GESTOS[nombre], q = 'fill="none" stroke-linecap="round" stroke-linejoin="round" ';
+  return '<svg class="gesto" viewBox="0 0 140 100" width="' + ancho + '" height="' + Math.round(ancho / 1.4) + '" role="img" aria-label="Movimiento de varita: ' + g[0] + '">' +
+    (g[4] ? '<path d="' + g[4] + '" ' + q + 'stroke="#8b6a45" stroke-width="1.700"/>' : '') + '<path d="' + g[1] + '" ' + q + 'stroke="#b4701a" stroke-width="3.400" stroke-dasharray="9 7"/>' +
+    g[3].map(function(f){ return '<path d="M-11 -8L1 0L-11 8" transform="translate(' + f[0] + ' ' + f[1] + ') rotate(' + f[2] + ')' + (f[3] ? ' scale(' + f[3] + ')' : '') + '" ' + q + 'stroke="#9b1c22" stroke-width="3.400"/>'; }).join('') +
+    (g[2] ? '<circle cx="' + g[2][0] + '" cy="' + g[2][1] + '" r="4.600" fill="#2b1910"/>' : '') + '</svg>';
 }

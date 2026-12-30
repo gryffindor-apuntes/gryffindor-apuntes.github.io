@@ -9,7 +9,7 @@ if (!Array.isArray(marcas)) marcas = [];
 
 function hoja(id){ var i = C.busca(id); return C.movil() || !i ? i : i % 2 ? i : i - 1; }       /* la hoja (o el pliego) donde está ese tema ahora */
 function nombre(i){                             /* cómo se llama lo que hay en la página i */
-  var h = C.hojas()[i], x = { indice:'Índice', hechizos:'Hechizos estudiados', creditos:'Créditos', exlibris:'Apuntes de clase', portada:'Portada' }[h.tipo];
+  var h = C.hojas()[i], x = { indice:'Índice', hechizos:'Hechizos estudiados', creditos:'Agradecimientos', exlibris:'Apuntes de clase', portada:'Portada' }[h.tipo];
   return x ? { t:x, s:'' } : { t:h.tipo === 'texto' ? h.l.temas[h.p.tema].t : h.l.titulo, s:h.a.corto + ' · Lección ' + h.l.n, a:h.a.id };
 }
 function elegida(){ var i = C.pos(), h = C.hojas(); return !C.movil() && i && h[i].tipo !== 'texto' && h[i + 1] && h[i + 1].tipo === 'texto' ? i + 1 : i; }
