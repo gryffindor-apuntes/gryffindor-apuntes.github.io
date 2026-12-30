@@ -17,6 +17,8 @@ Además de leer, se puede:
 
 ## Añadir una lección
 
+El cuaderno recoge solo lo que hay en los apuntes de clase: ni datos de los libros ni de otras fuentes.
+
 Hay un archivo por asignatura en `js/contenido/`: `pociones.js`, `herbologia.js`… Copia una lección y cambia el texto:
 
 ```js
@@ -29,7 +31,6 @@ leccion('pociones', {
       <p>Texto con una <strong>palabra importante</strong> y otra <mark>marcada</mark>.</p>
       <ul><li>Un punto.</li><li>Otro punto.</li></ul>
       <div class="lado"><p>Texto con un dibujo al lado.</p>${dib('frascos', 120, 'Tres frascos')}</div>` },
-    { t:'Un tema que no se ha dado en clase', mas:true, h:`<p>Sale con el sello «Ampliación».</p>` },
     { t:'Para recordar', mano:true, h:`<ul><li>Esto sale escrito a mano.</li></ul>` },
     { t:'Repaso', h:repaso([
       ['¿Pregunta?', 'Respuesta, que sale tapada hasta que se toca.']
@@ -41,7 +42,7 @@ El índice, los números de página, el buscador y el reparto en hojas se hacen 
 
 1. Las preguntas del examen, en `js/preguntas.js`. Una lección sin preguntas no sale en el examen.
 2. El PDF: `python herramientas/pdf.py pociones-4`. Hay que repetirlo cada vez que cambie el texto de una lección.
-3. Si trae hechizos nuevos, la lista de `js/contenido/hechizos.js`.
+3. Si trae hechizos nuevos, la lista de `js/contenido/hechizos.js`. En ese mismo archivo están los nombres de la página de agradecimientos.
 
 Cada pregunta del examen es una línea:
 
@@ -60,14 +61,13 @@ Si cambias un archivo de `js/` o `css/`, sube el número `?v=` de su línea en `
 | `dib('nombre', ancho, 'descripción')` | Dibujo de `img/dib/nombre.webp` |
 | `con('nombre', ancho, '<p>…</p>')` | Dibujo a la izquierda y texto a su lado |
 | `aviso('…')` | Recuadro rojo con triángulo |
-| `prestado('…')` | Papelito de «Dato extra» |
 | `critica('…')` | Punto débil de una teoría |
 | `<p class="ojo">` | Frase destacada en amarillo |
 | `<div class="ficha">` | Recuadro |
 | `<div class="tres">` | Tres dibujos en fila con su pie (`<figure>` y `<figcaption>`) |
+| `gesto('espiral', ancho)` | Movimiento de varita: `giro`, `muneca`, `barrido`, `golpe`, `estocada`, `ondulacion` o `espiral` |
 | `<a href="#pociones-1-3">` | Enlace a otro tema: asignatura, lección y número de tema |
 | `menor:true` en un apartado | Título subrayado, sin cinta |
-| `mas:true` en un apartado | Sello «Ampliación»: no se ha dado en clase |
 | `repaso([['pregunta', 'respuesta'], …])` | Preguntas con la respuesta tapada |
 
 ## Dibujos
@@ -113,11 +113,8 @@ Si cambias la canción, ajusta los segundos del principio de ese archivo: `VOZ` 
 
 ## Créditos
 
-- Idea y parte de los datos: [Libro de clases de Hogwarts](https://spoty1274-commits.github.io/libro-hogwarts/).
-- Los temas con el sello «Ampliación» salen de los libros de Harry Potter y de la ciencia y la historia muggles.
+- Idea del cuaderno: [Libro de clases de Hogwarts](https://spoty1274-commits.github.io/libro-hogwarts/).
 - Tipografías: Fondamento y Caveat, con licencia SIL Open Font (en `fonts/`).
 - Dibujos y fondos hechos con IA.
 - Sonido de las hojas: [Book Flip Sounds](https://opengameart.org/content/book-flip-sounds), de Voltiment555, con licencia CC0.
 - La música y la voz del principio pertenecen a sus autores.
-
-Página de aficionados, sin relación con Warner Bros. ni con J. K. Rowling.

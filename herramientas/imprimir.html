@@ -13,8 +13,8 @@
 .tema{margin-top:15px}.tema h3{break-after:avoid;margin-bottom:9px;font-size:21px}.tema h3 span{rotate:none;margin-left:-4px}.tema h3.menor{font-size:20px}.hoja h4{font-size:18px}
 .tema>*{break-inside:avoid}.hoja .tema>*+*{margin-top:8px}.hoja .tema>h3+*{margin-top:0}.tema>ul,.tema>ol,.tema>.mano{break-inside:auto}li{break-inside:avoid}.tema>p:has(+ul),.tema>p:has(+ol),.tema>.sub{break-after:avoid}p{orphans:3;widows:3}
 /* la tinta justa: recuadros con borde y sin fondo */
-.ficha{background:none}.prestado{rotate:none;margin-left:4px;background:none;border:1.400px dashed #b0803a;border-radius:6px;box-shadow:none;font-size:18px}.prestado::before{display:none}.prestado .de{font-size:17px}
-.lacre{box-shadow:none;background:#a01c27}.mano{font-size:20px}.hoja figcaption{font-size:17px}.hoja table{font-size:15px}.hoja th{font-size:16.500px}.hoja table tr{break-inside:avoid}.pregunta{font-size:20px}.sello{font-size:14.500px;rotate:none}.b a::after,.tema a::after{content:none!important}.tema a{color:inherit;text-decoration:none}.ecuacion{font-size:24px}
+.ficha{background:none}
+.lacre{box-shadow:none;background:#a01c27}.mano{font-size:20px}.hoja figcaption{font-size:17px}.hoja table{font-size:15px}.hoja th{font-size:16.500px}.hoja table tr{break-inside:avoid}.pregunta{font-size:20px}.b a::after,.tema a::after{content:none!important}.tema a{color:inherit;text-decoration:none}.ecuacion{font-size:24px}
 .lado{gap:22px}.con{gap:20px}.angulo,.ph{max-width:470px}.remate{display:none}
 /* repaso: entero en una página, con renglones para contestar y las soluciones boca abajo */
 .tema:has(.repaso){break-inside:avoid}.repaso li+li{margin-top:9px!important}.repaso i{display:block;height:25px;border-bottom:1px solid #b9a58c}.repaso.largo i{height:21px}.repaso.largo li+li{margin-top:5px!important}
@@ -44,7 +44,7 @@ function repaso(l){ return '<p class="sub">Contesta en los renglones. Las soluci
     '@page{size:A4;margin:15mm 17mm 18mm;@bottom-left{content:"' + a.corto + ' · Lección ' + l.n + '";font:italic 11px Fondamento,serif;color:#6a4c36}@bottom-center{content:"gryffindor-apuntes.github.io";font:italic 11px Fondamento,serif;color:#6a4c36}@bottom-right{content:counter(page) " de " counter(pages);font:italic 11px Fondamento,serif;color:#6a4c36}}'; document.head.appendChild(s); }
   cinta();
   var h = '<header class="cab">' + dib('escudo', 78) + '<div><h2' + (a.nombre.length > 24 ? ' class="largo"' : '') + '>' + a.nombre + '</h2><p class="autor">Hogwarts · Gryffindor</p></div></header><p class="lec"><span>Lección ' + l.n + ' · ' + l.titulo + '</span></p>' +
-    l.temas.map(function(t){ return '<section class="tema"><h3 class="' + (t.menor ? 'menor' : '') + (t.mas ? ' con-sello' : '') + '"><span>' + t.t + '</span>' + (t.mas ? SELLO : '') + '</h3>' + (t.mano ? '<div class="mano">' + t.h + '</div>' : t.h) + '</section>'; }).join('');
+    l.temas.map(function(t){ return '<section class="tema"><h3 class="' + (t.menor ? 'menor' : '') + '"><span>' + t.t + '</span>' + '</h3>' + (t.mano ? '<div class="mano">' + t.h + '</div>' : t.h) + '</section>'; }).join('');
   var n = document.createElement('article'); n.className = 'hoja a-' + a.id; n.innerHTML = '<div class="caja">' + h + '</div>'; n.querySelectorAll('.tema>*').forEach(function(e){ if (/:$/.test(e.textContent.trim())) e.style.breakAfter = 'avoid'; }); document.body.appendChild(n);
 })();
 </script>
