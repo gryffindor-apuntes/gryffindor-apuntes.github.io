@@ -79,62 +79,69 @@ leccion('encantamientos', {
   cierre:'candado-secreto', adornos:['libros-tres'],
   temas:[
     { t:'¿Qué es un hechizo?', h:`
-      <div class="lado"><p><strong>Hechizo</strong> es un término general: engloba cualquier acción mágica que produce un efecto determinado. Con un hechizo se puede cambiar un objeto, transformar un ser, actuar sobre lo que nos rodea o afectar a otra persona.</p>${dib('varita-chispa', 120, 'Una varita con un destello en la punta')}</div>
+      <div class="lado"><p><strong>Hechizo</strong> es un término general: engloba cualquier acción o manifestación mágica. Con un hechizo se puede cambiar un objeto, transformar un ser, actuar sobre lo que nos rodea o afectar a otra persona.</p>${dib('varita-chispa', 120, 'Una varita con un destello en la punta')}</div>
       <p class="ojo">Todo encantamiento es un hechizo, pero no todo hechizo es un encantamiento.</p>` },
     { t:'Uso responsable de la magia', h:`
       <div class="lado"><p>La magia no es buena ni mala por sí misma. Su efecto depende del hechizo y de la <strong>intención</strong> de quien lo lanza. El ejemplo clásico es el fuego: el mismo hechizo enciende una chimenea o provoca un incendio.</p>${dib('llama-mano', 116, 'Una llama que flota sobre la palma de una mano')}</div>
       <p>Por eso es importante conocer los <strong>efectos</strong> de los hechizos, sus <strong>riesgos</strong> y las <strong>normas</strong> que regulan su uso.</p>` },
     { t:'Tipos de hechizos', h:`
-      <p>Se clasifican según el efecto que producen. Los tres últimos son <mark>magia ofensiva y oscura</mark>, de menos a más grave.</p>
-      ${con('pluma-vuela', 78, '<p><strong>Encantamientos.</strong> Modifican o añaden propiedades a un objeto o una criatura: sus capacidades, su comportamiento o sus características. Tienen aplicaciones prácticas y no suelen ser perjudiciales. Ejemplo: Wingardium Leviosa.</p>')}
-      ${con('taza-raton', 78, '<p><strong>Transformaciones.</strong> Cambian la forma o la apariencia de un objeto o un ser modificando su estructura molecular. Ejemplo: convertir una taza en un ratón.</p>')}
-      ${con('piernas-gelatina', 78, '<p><strong>Jinxes.</strong> La primera forma de magia oscura. Son leves y temporales, y provocan molestias. Ejemplo: las piernas de gelatina.</p>')}
-      ${con('mocos-murcielago', 78, '<p><strong>Hexes.</strong> De intensidad media. Causan dolor, daño físico o dificultad para actuar. Ejemplo: los mocos de murciélago.</p>')}
-      ${con('rayo-maldicion', 78, '<p><strong>Maldiciones o curses.</strong> Las más graves y peligrosas: sufrimiento extremo, control de la voluntad o muerte. Ejemplo: las Maldiciones Imperdonables, que son Avada Kedavra, Crucio e Imperio.</p>')}
-      <div class="ficha"><h4>¿Cinco tipos o seis?</h4><p>La clasificación es orientativa. También se habla de un sexto tipo, los <strong>embrujos</strong>: dotan a un objeto o un ser de propiedades mágicas, para que se comporte de una manera determinada. Ejemplo: encantar un objeto para que realice una tarea.</p></div>` },
+      <p>Hay seis categorías, según el efecto que producen:</p>
+      ${con('pluma-vuela', 78, '<p><strong>Encantamientos.</strong> Modifican o añaden propiedades a un objeto o una criatura: sus capacidades, su comportamiento o sus características. Suelen tener aplicaciones prácticas y no son perjudiciales. Ejemplo: Wingardium Leviosa.</p>')}
+      ${con('taza-raton', 78, '<p><strong>Transformaciones.</strong> Cambian la forma o la apariencia de un objeto modificando su estructura molecular. Ejemplo: convertir una taza en un ratón.</p>')}
+      ${con('piernas-gelatina', 78, '<p><strong>Jinxes.</strong> Magia oscura leve y temporal. Provocan molestias o pequeños inconvenientes. Ejemplo: las piernas de gelatina.</p>')}
+      ${con('mocos-murcielago', 78, '<p><strong>Hexes.</strong> Más dañinos y duraderos que los jinxes. Causan dolor, incomodidad o lesiones. Ejemplo: los mocos de murciélago.</p>')}
+      ${con('rayo-maldicion', 78, '<p><strong>Maldiciones o curses.</strong> La forma más peligrosa de magia oscura. Provocan daños permanentes e incluso la muerte. Ejemplo: las Maldiciones Imperdonables, que son Avada Kedavra, Crucio e Imperio.</p>')}
+      ${con('embrujo-objeto', 78, '<p><strong>Embrujos o enchantments.</strong> Término amplio para cualquier efecto mágico aplicado sobre un objeto o una persona. Son beneficiosos o perjudiciales según su naturaleza y su intención. Ejemplo: encantar un objeto para que haga una tarea.</p>')}
+      <div class="ficha"><h4>Una palabra, dos usos</h4><p>En Defensa, «embrujo» es la traducción de <em>hex</em>. Aquí se refiere a los <em>enchantments</em>.</p></div>
+      <p>Las transformaciones se estudian en <a href="#transformaciones-1-1">su propia asignatura</a>. Los jinxes, los hexes y las maldiciones, en Defensa: <a href="#defensa-1-3">Hechizos de menor a mayor gravedad</a>.</p>` },
     { t:'¿Encantamiento o transformación?', h:`
       <div class="dos">
         <div class="ficha"><h4>Encantamiento</h4><p>Modifica las <strong>propiedades</strong> de un objeto o una criatura. Lo que era, lo sigue siendo.</p></div>
         <div class="ficha"><h4>Transformación</h4><p>Modifica su <strong>forma o estructura</strong>. Lo que era, deja de serlo.</p></div>
       </div>` },
     { t:'El fallo mágico', h:`
-      <p>Un fallo mágico ocurre cuando el hechizo <strong>no produce el resultado que se espera</strong>. En inglés se llama <em>magical backfire</em>.</p>
+      <p>Un fallo mágico, en inglés <em>magical backfire</em>, ocurre cuando el hechizo <strong>no produce el resultado que se espera</strong>, tiene consecuencias inesperadas o provoca el efecto contrario.</p>
       <div class="lado"><ul>
         <li>El hechizo no funciona.</li>
         <li>Produce un efecto distinto.</li>
         <li>La magia sale sola y sin control.</li>
         <li>El hechizo se vuelve contra quien lo ha lanzado.</li>
       </ul>${dib('varita-explota', 140, 'Una varita que estalla en humo morado')}</div>
-      <p class="sub">Por qué se produce</p>
-      <ul>
-        <li>Mala <strong>pronunciación</strong>.</li>
-        <li><strong>Movimiento</strong> de varita mal hecho.</li>
-        <li><strong>Fuerza de voluntad</strong> excesiva o escasa.</li>
-        <li>Mala <strong>concentración</strong>.</li>
-        <li>No tener clara la intención.</li>
-        <li>Dejar que las emociones se metan por medio.</li>
-      </ul>` },
+      <p>Puede quedarse en nada o acabar en un accidente peligroso, como una <strong>explosión</strong>. Les pasa de vez en cuando incluso a los magos con más experiencia.</p>` },
+    { t:'Por qué falla un hechizo', h:`
+      <p>Casi siempre, porque uno de los <strong>cuatro componentes</strong> se ejecuta mal:</p>
+      ${con('ic-voz', 58, '<p><strong>Pronunciación.</strong> Decir el encantamiento de forma incorrecta.</p>')}
+      ${con('ic-gesto', 58, '<p><strong>Movimiento de varita.</strong> Hacer un gesto equivocado o impreciso.</p>')}
+      ${con('ic-voluntad', 58, '<p><strong>Fuerza de voluntad.</strong> Poner demasiada o muy poca.</p>')}
+      ${con('ic-diana', 58, '<p><strong>Concentración.</strong> Perder el enfoque que necesita el hechizo.</p>')}
+      <p>También influye no tener clara la intención o dejar que las emociones se metan por medio.</p>` },
     { t:'Cómo evitar un fallo', h:`
       <ol>
         <li><strong>Prepararse</strong> mental y físicamente.</li>
-        <li>Tener la <strong>mente despejada</strong>.</li>
-        <li>Evitar las <strong>distracciones</strong>.</li>
-        <li>Seguir las <strong>instrucciones</strong> del hechizo.</li>
+        <li>Tener la <strong>mente despejada</strong> y evitar las distracciones.</li>
+        <li>Escoger un <strong>lugar seguro</strong> y adecuado para practicar.</li>
+        <li>Seguir con cuidado las <strong>instrucciones</strong> de cada hechizo.</li>
+        <li><strong>Practicar con regularidad</strong> los movimientos y la pronunciación.</li>
         <li>Pedir <strong>orientación</strong> a magos con experiencia.</li>
-        <li><strong>Aprender de los errores</strong> y mejorar.</li>
-      </ol>` },
+        <li><strong>Aprender de los errores</strong> y corregir la técnica.</li>
+      </ol>
+      <figure>${dib('cojines', 200, 'Unos cojines y un muñeco de prácticas')}</figure>` },
     { t:'La magia antes de las varitas', h:`
-      <p>Hace miles de años la magia no estaba organizada como ahora. En las antiguas sociedades mágicas aparecía en forma de <strong>manifestaciones involuntarias</strong>, como les ocurre hoy a los niños. Solo quienes tenían más afinidad con la magia podían dirigirla un poco.</p>
-      <p>Con el paso del tiempo se crearon herramientas que servían como objetos mágicos:</p>
+      <p>Hace miles de años la magia no estaba organizada ni se enseñaba. En las antiguas sociedades mágicas era habitual la <strong>magia accidental</strong>: manifestaciones involuntarias y sin control.</p>
+      <div class="lado"><p>No les pasaba solo a los niños. Cualquier bruja o mago podía provocar accidentes antes de aprender a controlar sus habilidades.</p>${dib('magia-antigua', 200, 'Una persona de la antigüedad a la que se le escapa la magia de las manos')}</div>
+      <p>Quienes tenían más afinidad con la magia llegaban a causar <strong>grandes destrozos</strong>. Algunos acabaron en las leyendas de los muggles.</p>` },
+    { t:'Los primeros focos mágicos', h:`
+      <p>Con el paso del tiempo se crearon herramientas para controlar y dirigir mejor los poderes:</p>
       <div class="tres">
         <figure>${dib('foco-cristal', 116, 'Una rama con un cristal morado atado')}<figcaption>Cristales, sueltos o atados a una rama</figcaption></figure>
         <figure>${dib('foco-metal', 116, 'Una varilla de bronce con una espiral grabada')}<figcaption>Varillas de metal</figcaption></figure>
-        <figure>${dib('foco-plumas', 116, 'Un manojo de plumas atado a un palo')}<figcaption>Plumas atadas a palos, por ejemplo de hipogrifo</figcaption></figure>
+        <figure>${dib('foco-plumas', 116, 'Un manojo de plumas atado a un palo')}<figcaption>Plumas de hipogrifo atadas a palos</figcaption></figure>
       </div>
-      <p class="ojo">Eran poco fiables e inestables. Podían fallar en un momento crucial e incluso explotar.</p>` },
+      <p>También se usaron otros objetos. Todos servían de <strong>foco mágico</strong>: permitían canalizar la magia con intención, sin depender de los accidentes.</p>` },
     { t:'La familia Ollivander', h:`
-      <div class="lado"><p>Hoy el <strong>foco mágico</strong> más importante es la varita. Permite canalizar y dirigir la magia con mayor precisión y control.</p>${dib('caja-varita', 150, 'Una varita en su caja forrada de terciopelo rojo')}</div>
-      <div class="lado"><p>La familia <strong>Ollivander</strong> fabrica varitas desde el año <strong>382&nbsp;a.&nbsp;C.</strong> Fue la primera en fabricarlas y perfeccionarlas, después de mucho experimentar.</p>${dib('taller-varitas', 190, 'El banco de trabajo de un fabricante de varitas')}</div>
+      <div class="lado"><p>Después llegó uno de los focos más eficaces: la <strong>varita moderna</strong>. Concentra y dirige el poder del mago, y permite lanzar hechizos con más precisión y seguridad.</p>${dib('caja-varita', 150, 'Una varita en su caja forrada de terciopelo rojo')}</div>
+      <p>Antes ya había varitas de muchos diseños, pero sin un método común para fabricarlas. Una varita rudimentaria podía fallar en un momento crucial e incluso <strong>explotar</strong>.</p>
+      <div class="lado"><p>La familia <strong>Ollivander</strong> fabrica e investiga varitas desde el año <strong>382&nbsp;a.&nbsp;C.</strong> Fue una de las primeras en estudiar y perfeccionar este arte.</p>${dib('taller-varitas', 190, 'El banco de trabajo de un fabricante de varitas')}</div>
       <table>
         <tr><th></th><th>Primeros objetos</th><th>Varita actual</th></tr>
         <tr><td>Precisión</td><td>Resultados impredecibles</td><td>Más precisa</td></tr>
@@ -142,27 +149,50 @@ leccion('encantamientos', {
         <tr><td>Materiales</td><td>Cristales, varillas y plumas</td><td>Madera y núcleo mágicos</td></tr>
       </table>` },
     { t:'Las dos partes de una varita', h:`
-      ${con('maderas', 104, '<p><strong>Madera mágica.</strong> Determina parte de las características de la varita y de sus afinidades.</p>')}
-      ${con('varita-nucleo', 104, '<p><strong>Núcleo mágico.</strong> Contiene una sustancia mágica que contribuye a su capacidad de canalización. Los más conocidos son la pluma de fénix, el pelo de unicornio y la fibra de corazón de dragón.</p>')}
-      <p>El carácter de cada núcleo está en la lección&nbsp;3: <a href="#encantamientos-3-11">El núcleo</a>.</p>` },
+      ${con('maderas', 104, '<p><strong>Madera mágica.</strong> Es el cuerpo de la varita. Determina parte de sus características y de sus afinidades.</p>')}
+      ${con('varita-nucleo', 104, '<p><strong>Núcleo mágico.</strong> Es un material con propiedades mágicas que potencia y canaliza la magia. Los más conocidos son la pluma de fénix, el pelo de unicornio y la fibra de corazón de dragón.</p>')}
+      <p>En la lección&nbsp;3 están <a href="#encantamientos-3-6">las propiedades de una varita</a> y <a href="#encantamientos-3-2">su relación con el mago</a>.</p>` },
+    { t:'La separación de los dos mundos', h:`
+      <p>Hace miles de años la magia se practicaba de forma abierta:</p>
+      <div class="tres">
+        <figure>${dib('aldea-anciano', 140, 'Un anciano remueve una poción delante de su cabaña')}<figcaption>Los ancianos de las aldeas preparaban pociones</figcaption></figure>
+        <figure>${dib('chaman', 140, 'Un chamán levanta su bastón entre cintas de magia')}<figcaption>Los chamanes hacían hechizos</figcaption></figure>
+        <figure>${dib('rey-vidente', 140, 'Un rey escucha a una vidente con una bola de cristal')}<figcaption>Algunos reyes contrataban videntes</figcaption></figure>
+      </div>
+      <p>Con el tiempo, las religiones monoteístas empezaron a condenar lo que les parecía extraño o diferente, incluida la magia. Los muggles la <strong>asociaron con el mal</strong> y empezaron a temerla.</p>
+      <p>Como consecuencia, las comunidades mágicas se fueron <strong>separando</strong> poco a poco de la sociedad muggle.</p>` },
+    { t:'El Consejo de Magos', h:`
+      <p>Se creó alrededor del año <strong>990&nbsp;d.&nbsp;C.</strong> y gobernó hasta la llegada del Ministerio. Lo formaban magos que establecían las <strong>normas</strong> y castigaban a quien las incumplía.</p>
+      <figure>${dib('consejo-magos', 300, 'Cinco magos reunidos alrededor de una mesa de piedra')}</figure>` },
     { t:'La persecución de brujas y magos', h:`
-      <p>Durante mucho tiempo la magia se practicó de forma más abierta. Todo cambió cuando los muggles empezaron a <strong>asociarla con el mal</strong> y a temerla. Entonces comenzó la caza de brujas y magos, con capturas y ejecuciones.</p>
-      <div class="lado"><p>Según la historia mágica, algunas brujas escaparon del fuego con el <strong>encantamiento congelador</strong>, que les permitía evitar las consecuencias del fuego. Otras no pudieron usarlo y fueron víctimas de la persecución.</p>${dib('bruja-llamas', 140, 'Una bruja se ríe entre llamas azules que no queman')}</div>
-      <p>Uno de los episodios más conocidos son los <strong>juicios de Salem</strong>.</p>` },
+      <p>Aun con el Consejo, los conflictos con los muggles fueron a más. Durante siglos hubo capturas y ejecuciones.</p>
+      <div class="lado"><p>A brujas y magos se les acusaba de provocar desgracias, como <strong>malas cosechas</strong> o <strong>tormentas</strong>. Uno de los episodios más conocidos son los <strong>juicios de Salem</strong>, de 1692.</p>${dib('cosecha-tormenta', 190, 'Un campo de trigo arrasado por una tormenta')}</div>
+      <p class="sub">El encantamiento congelador de llamas</p>
+      <div class="lado"><div><p>Según la historia mágica, muchas brujas escaparon de la hoguera con este hechizo, en inglés <em>Flame-Freezing Charm</em>. <strong>Elimina el calor del fuego</strong>: las llamas parecían quemar, pero no hacían daño.</p>
+      <p>Otras no pudieron usarlo y fueron víctimas de la persecución.</p></div>${dib('bruja-llamas', 140, 'Una bruja se ríe entre llamas azules que no queman')}</div>
+      <p>Este encantamiento se estudia en cursos posteriores.</p>` },
     { t:'El Estatuto Internacional del Secreto', h:`
-      <p>Es una de las leyes más importantes del mundo mágico. Su objetivo principal es <mark>mantener oculta la magia a los muggles</mark>, y nació como respuesta a las persecuciones.</p>
+      <p>Es una de las leyes más importantes del mundo mágico. Su objetivo principal es <mark>mantener oculta la magia</mark> y proteger a la comunidad mágica de los muggles.</p>
+      <p>El Consejo de Magos comprendió que convivir a la vista de los muggles era cada vez más peligroso. Por eso se firmó en <strong>1689</strong>.</p>
+      <p class="sub">Sus objetivos</p>
       <div class="lado"><ul>
-        <li>Ocultar la existencia de la magia.</li>
-        <li>Proteger a brujas y magos de nuevas persecuciones.</li>
-        <li>Evitar que se descubra a los seres y criaturas mágicas.</li>
-        <li>Mantener separadas la sociedad mágica y la muggle.</li>
-        <li>Regular el uso de la magia delante de personas no mágicas.</li>
+        <li>Proteger a la comunidad mágica.</li>
+        <li>Preservar su cultura y sus tradiciones.</li>
+        <li>Proteger a las criaturas mágicas.</li>
+        <li>Mantener a salvo los recursos mágicos.</li>
+        <li>Evitar conflictos con las comunidades no mágicas.</li>
       </ul>${dib('estatuto', 150, 'Un pergamino oficial con un sello de lacre rojo')}</div>
-      <p>Desde entonces, brujas y magos tuvieron que esconder sus poderes y dejar de relacionarse con personas no mágicas. Con el paso de los siglos, los muggles empezaron a ver la magia como algo de <strong>cuentos y leyendas</strong>.</p>
-      <p class="ojo">Dos fechas que no hay que mezclar: se firmó en 1689, pero no entró en vigor hasta 1692.</p>` },
-    { t:'Del Consejo de Magos al Ministerio', h:`
-      <p>Antes del Ministerio gobernaba el <strong>Consejo de Magos</strong>, creado en el año 990&nbsp;d.&nbsp;C. En 1689 comprendió que vivir a la vista de los muggles era demasiado peligroso.</p>
-      <div class="lado"><p>En <strong>1707</strong> se funda el actual <strong>Ministerio de Magia</strong>, la institución que gobierna y regula la sociedad mágica. El primer ministro fue <strong>Ulick Gamp</strong>.</p>${dib('ministerio', 180, 'La entrada del Ministerio, con verjas doradas y una fuente')}</div>
+      <p class="ojo">Se firmó en 1689, pero no lo reconocieron todos los gobiernos hasta tres años después, en 1692.</p>` },
+    { t:'Qué cambió con el Estatuto', h:`
+      <figure>${dib('dos-mundos', 300, 'Un muro separa un pueblo muggle de un castillo mágico')}</figure>
+      <ul>
+        <li>Brujas y magos tuvieron que <strong>esconder</strong> sus poderes y su existencia.</li>
+        <li>Dejaron de relacionarse, en lo posible, con personas no mágicas.</li>
+        <li>Se reguló el uso de la magia delante de los muggles.</li>
+        <li>Cada gobierno mágico se hizo responsable de <strong>ocultar las pruebas</strong> de magia en su territorio, incluidos las plantas y los animales mágicos.</li>
+      </ul>` },
+    { t:'El Ministerio de Magia', h:`
+      <div class="lado"><p>El Ministerio de Magia británico se funda en <strong>1707</strong> para administrar las leyes mágicas y hacerlas cumplir. El primer ministro fue <strong>Ulick Gamp</strong>.</p>${dib('ministerio', 180, 'La entrada del Ministerio, con verjas doradas y una fuente')}</div>
       <p class="sub">Funciones del Ministerio</p>
       <ul>
         <li>Establecer las leyes mágicas y hacerlas cumplir.</li>
@@ -178,59 +208,72 @@ leccion('encantamientos', {
         <tr><td><span class="nb">382 a.&nbsp;C.</span></td><td>Los Ollivander empiezan a fabricar varitas</td></tr>
         <tr><td>990</td><td>Se crea el Consejo de Magos</td></tr>
         <tr><td>1689</td><td>Se firma el Estatuto del Secreto</td></tr>
-        <tr><td>1692</td><td>El Estatuto entra en vigor, tras las persecuciones y los juicios de Salem</td></tr>
+        <tr><td>1692</td><td>Todos los gobiernos reconocen el Estatuto. Juicios de Salem</td></tr>
         <tr><td>1707</td><td>Se funda el Ministerio de Magia</td></tr>
         <tr><td>1875</td><td>Se aprueba el Decreto de los menores</td></tr>
       </table>` },
+    { t:'Los muggles y la magia', h:`
+      <div class="lado"><p>Con el paso de los siglos, la magia se convirtió para los muggles en una <strong>leyenda</strong>. Brujas, magos, dragones, duendes y otras criaturas acabaron en sus cuentos y en sus obras de ficción.</p>${dib('cuentos-muggles', 200, 'De un libro de cuentos salen un dragón, un duende y una bruja')}</div>
+      <p>Pero muchas de esas historias vienen de <strong>hechos reales</strong> que se fueron transformando con el tiempo.</p>` },
     { t:'Los Obliviadores', h:`
       <div class="lado"><div><p>Son trabajadores del Ministerio encargados de <strong>modificar o borrar los recuerdos</strong> de los muggles que han visto magia.</p>
-      <p>Actúan cuando un incidente pone en peligro el secreto. Su objetivo es que los testigos no recuerden lo que pasó, y así protegen el Estatuto.</p></div>${dib('obliviador', 170, 'Un mago saca un hilo plateado de la sien de un hombre con bombín')}</div>` },
+      <p>Actúan cuando un incidente es demasiado evidente para ocultarlo. Los testigos no recuerdan lo que pasó, y el Estatuto queda a salvo.</p></div>${dib('obliviador', 170, 'Un mago saca un hilo plateado de la sien de un hombre con bombín')}</div>` },
     { t:'El Decreto de los menores', h:`
       <p>Su nombre completo es <strong>Decreto para la Restricción Razonable de la Hechicería en Menores</strong> y se establece en <strong>1875</strong>.</p>
-      <p>Prohíbe que los estudiantes menores de edad usen magia <mark>fuera de las zonas establecidas</mark>, como Hogwarts y Hogsmeade.</p>
+      <p>Prohíbe que los estudiantes menores de edad usen magia <mark>fuera de las zonas autorizadas</mark>, como Hogwarts y Hogsmeade.</p>
       <p class="sub">Excepciones</p>
       <ul>
-        <li><strong>Magia accidental:</strong> la de los niños muy pequeños, que todavía no tienen varita.</li>
-        <li><strong>Defensa:</strong> la que se usa para salvar la vida, propia o de otra persona.</li>
+        <li><strong>Magia accidental:</strong> la de los niños muy pequeños, que todavía no van a una escuela mágica ni tienen varita.</li>
+        <li><strong>Defensa:</strong> la que se usa cuando hay peligro para la vida, propia o de otra persona.</li>
       </ul>` },
     { t:'El Rastro', h:`
-      <div class="lado"><p>Es el encantamiento con el que el Ministerio vigila que se cumpla el Decreto. Lo aplica la <strong>Oficina contra el Uso Incorrecto de la Magia</strong>, que pertenece al Ministerio.</p>${dib('mapa-rastro', 160, 'Un mapa con un punto dorado que brilla sobre una casa')}</div>
+      <div class="lado"><p>Es el encantamiento con el que el Ministerio vigila que se cumpla el Decreto. En inglés se llama <em>The Trace</em>. Detecta la magia de brujas y magos <strong>menores de 17 años</strong>.</p>${dib('mapa-rastro', 160, 'Un mapa con un punto dorado que brilla sobre una casa')}</div>
       <div class="dos">
         <div class="ficha"><h4>Qué detecta</h4><p>El <strong>lugar</strong> donde se ha usado magia.</p></div>
         <div class="ficha"><h4>Qué no detecta</h4><p><strong>Quién</strong> la ha lanzado.</p></div>
       </div>
-      <p>La Oficina se encarga de investigar las infracciones relacionadas con el Decreto.</p>` },
+      <p>Lo supervisa la <strong>Oficina contra el Uso Incorrecto de la Magia</strong>, que pertenece al Ministerio e investiga las infracciones del Decreto.</p>` },
+    { t:'Los límites del Rastro', h:`
+      <p>Como el Rastro no sabe quién ha lanzado el hechizo, no trata igual a todos los estudiantes. Depende de quién viva en la casa:</p>
+      ${con('casa-magos', 150, '<p><strong>Un adulto mágico.</strong> El Rastro puede pasar por alto la magia, porque no distingue si ha sido el adulto o el menor. El Ministerio confía en que los padres supervisen a sus hijos.</p>')}
+      ${con('casa-muggle', 150, '<p><strong>Solo muggles.</strong> El Ministerio suele considerar que el responsable es el menor.</p>')}
+      <p class="ojo">Puede parecer injusto, pero se considera una herramienta importante para mantener el Estatuto del Secreto.</p>` },
     { t:'Magia accidental: a quién se avisa', h:`
-      <div class="lado"><p>La hacen los niños cuando son muy pequeños y todavía no tienen varita. Es una de las excepciones del Decreto. En estos casos, el Ministerio recurre al <strong>Escuadrón de Magia Accidental</strong>.</p>${dib('jarron-flota', 160, 'Un niño ríe mientras un jarrón y sus juguetes flotan')}</div>
-      <figure>${dib('escuadron', 200, 'El Escuadrón de Magia Accidental')}</figure>` },
+      <div class="lado"><p>La hacen los niños cuando son muy pequeños y todavía no tienen varita. Es una de las excepciones del Decreto. En estos casos puede intervenir el <strong>Escuadrón de Reversión de Magia Accidental</strong>.</p>${dib('jarron-flota', 160, 'Un niño ríe mientras un jarrón y sus juguetes flotan')}</div>
+      <figure>${dib('escuadron', 200, 'El Escuadrón de Reversión de Magia Accidental')}</figure>` },
     { t:'Las sanciones', h:`
-      <p>Dependen de la gravedad de lo ocurrido:</p>
-      <div><div class="grado g1"><h4>Advertencia</h4><p>La más leve.</p></div>
+      <p>Dependen de la gravedad de la infracción:</p>
+      <div><div class="grado g1"><h4>Advertencia oficial</h4><p>La más leve.</p></div>
       <div class="grado g2"><h4>Audiencia</h4><p>Ante el Ministerio.</p></div>
-      <div class="grado g3"><h4>Expulsión</h4><p>La más grave.</p></div></div>
+      <div class="grado g3"><h4>Expulsión de la escuela</h4><p>La más grave.</p></div></div>
       <div class="fila">${dib('carta-aviso', 130, 'Una lechuza con una carta lacrada en el pico')}${dib('audiencia', 150, 'Un mazo de juez junto a un sombrero de mago')}</div>
       <p>La magia accidental y la defensa de la vida pueden quedar libres de una sanción grave.</p>` },
     { t:'Para recordar', mano:true, h:`
       <ul>
         <li>El encantamiento cambia propiedades; la transformación cambia lo que el objeto es.</li>
         <li>Jinx, hex y maldición: de menos a más grave.</li>
-        <li>Un fallo se evita antes de levantar la varita: mente despejada e instrucciones claras.</li>
-        <li>Estatuto: firmado en 1689, en vigor en 1692.</li>
-        <li>El Rastro sabe dónde, no sabe quién.</li>
+        <li>Pronunciación, movimiento, voluntad y concentración. Si uno se hace mal, el hechizo falla.</li>
+        <li>La varita concentra y canaliza la magia.</li>
+        <li>Ollivander, desde el 382 a.&nbsp;C.</li>
+        <li>Estatuto, 1689. Decreto de los menores, 1875.</li>
+        <li>El Rastro vigila a los menores de 17 años. Sabe dónde, no sabe quién.</li>
       </ul>` },
     { t:'Repaso', h:repaso([
-      ['¿Qué es un hechizo?', 'Un término general para cualquier acción mágica que produce un efecto determinado.'],
+      ['¿Qué es un hechizo?', 'Un término general para cualquier acción o manifestación mágica.'],
       ['Una pluma que canta, ¿es encantamiento o transformación?', 'Encantamiento: tiene una propiedad nueva, pero sigue siendo una pluma.'],
       ['Ordena de menor a mayor gravedad: maldición, jinx, hex.', 'Jinx, hex y maldición.'],
-      ['Di cuatro causas de un fallo mágico.', 'Mala pronunciación, mal movimiento, voluntad excesiva o escasa y mala concentración.'],
-      ['¿Qué se usaba antes de las varitas?', 'Cristales, varillas de metal y plumas atadas a palos.'],
+      ['¿Qué cuatro componentes pueden provocar un fallo mágico?', 'La pronunciación, el movimiento de varita, la fuerza de voluntad y la concentración.'],
+      ['¿Qué se usaba antes de las varitas?', 'Cristales, varillas de metal y plumas de hipogrifo atadas a palos.'],
       ['¿Desde cuándo fabrica varitas la familia Ollivander?', 'Desde el 382&nbsp;a.&nbsp;C.'],
-      ['¿Cuál es el objetivo principal del Estatuto del Secreto?', 'Mantener oculta la magia a los muggles.'],
-      ['¿Qué pasó en 1689, 1692 y 1707?', 'Se firma el Estatuto, entra en vigor y se funda el Ministerio de Magia.'],
+      ['¿Por qué se separaron las comunidades mágicas de las muggles?', 'Porque los muggles empezaron a asociar la magia con el mal y a temerla.'],
+      ['¿Qué hace el encantamiento congelador de llamas?', 'Elimina el calor del fuego: las llamas parecen quemar, pero no hacen daño.'],
+      ['¿Cuál es el objetivo principal del Estatuto del Secreto?', 'Mantener oculta la magia y proteger a la comunidad mágica de los muggles.'],
+      ['¿Qué pasó en 1689, 1692 y 1707?', 'Se firma el Estatuto, lo reconocen todos los gobiernos y se funda el Ministerio de Magia.'],
       ['¿Qué hace un Obliviador?', 'Modifica o borra los recuerdos de los muggles que han visto magia.'],
-      ['¿Dónde pueden usar magia los menores?', 'En las zonas establecidas, como Hogwarts y Hogsmeade.'],
+      ['¿Dónde pueden usar magia los menores?', 'En las zonas autorizadas, como Hogwarts y Hogsmeade.'],
       ['¿Qué dos excepciones tiene el Decreto?', 'La magia accidental de los niños pequeños y la defensa de la vida.'],
-      ['¿Qué no puede detectar el Rastro?', 'Quién ha lanzado el hechizo.']
+      ['¿A quién vigila el Rastro y qué no puede saber?', 'A los menores de 17 años. No puede saber quién ha lanzado el hechizo.'],
+      ['¿Qué supone el Ministerio si salta el Rastro en una casa de muggles?', 'Que el responsable es el menor mágico que vive en ella.']
     ]) }
   ] });
 
@@ -383,7 +426,7 @@ leccion('encantamientos', {
         <li><strong>Emociones:</strong> si son inestables, distorsionan o bloquean la magia.</li>
       </ul>
       <figure>${dib('mente-emociones', 340, 'La misma bruja, tranquila a un lado y alterada al otro')}<figcaption>Las emociones inestables distorsionan la magia.</figcaption></figure>
-      <p>Las causas y los remedios están en la lección&nbsp;2: <a href="#encantamientos-2-5">El fallo mágico</a>.</p>` },
+      <p>Las causas y los remedios están en la lección&nbsp;2: <a href="#encantamientos-2-6">Por qué falla un hechizo</a>.</p>` },
     { t:'Cada oficio, sus hechizos', h:`
       <p>No todos los magos desarrollan las mismas habilidades. La especialización depende de la práctica y del oficio, y cada uno da prioridad a unos hechizos:</p>
       <div class="lado"><p><strong>El pocionista</strong> usa los hechizos de <strong>limpieza</strong> y los de <strong>convocación</strong>.</p>${dib('pocionista', 210, 'Una varita limpia un caldero mientras un frasco viene volando')}</div>
@@ -397,7 +440,7 @@ leccion('encantamientos', {
         <li><strong>Inventora:</strong> Orabella Nuttley.</li>
         <li><strong>Año:</strong> 1754.</li>
         <li><strong>Para qué se usa:</strong> restaurar edificios, muebles y objetos de casa.</li>
-        <li><strong>Por qué es tan importante:</strong> es clave para proteger el <a href="#encantamientos-2-11">Estatuto del Secreto</a>.</li>
+        <li><strong>Por qué es tan importante:</strong> es clave para proteger el <a href="#encantamientos-2-15">Estatuto del Secreto</a>.</li>
       </ul>` },
     { t:'Orabella Nuttley y el Coliseo', h:`
       <div class="lado"><div><p><strong>Orabella Nuttley</strong> trabajaba en el Ministerio de Magia. Creó el encantamiento reparador en <strong>1754</strong>, y se dio a conocer en Roma.</p>
