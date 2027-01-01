@@ -110,7 +110,7 @@ leccion('encantamientos', {
       <p>Puede quedarse en nada o acabar en un accidente peligroso, como una <strong>explosión</strong>. Les pasa de vez en cuando incluso a los magos con más experiencia.</p>` },
     { t:'Por qué falla un hechizo', h:`
       <p>Casi siempre, porque uno de los <strong>cuatro componentes</strong> se ejecuta mal:</p>
-      ${con('ic-voz', 58, '<p><strong>Pronunciación.</strong> Decir el encantamiento de forma incorrecta.</p>')}
+      ${con('ic-voz', 58, '<p><strong>Pronunciación.</strong> Decir el encantamiento de forma incorrecta. Es la invocación de la lección 1.</p>')}
       ${con('ic-gesto', 58, '<p><strong>Movimiento de varita.</strong> Hacer un gesto equivocado o impreciso.</p>')}
       ${con('ic-voluntad', 58, '<p><strong>Fuerza de voluntad.</strong> Poner demasiada o muy poca.</p>')}
       ${con('ic-diana', 58, '<p><strong>Concentración.</strong> Perder el enfoque que necesita el hechizo.</p>')}
@@ -151,7 +151,7 @@ leccion('encantamientos', {
     { t:'Las dos partes de una varita', h:`
       ${con('maderas', 104, '<p><strong>Madera mágica.</strong> Es el cuerpo de la varita. Determina parte de sus características y de sus afinidades.</p>')}
       ${con('varita-nucleo', 104, '<p><strong>Núcleo mágico.</strong> Es un material con propiedades mágicas que potencia y canaliza la magia. Los más conocidos son la pluma de fénix, el pelo de unicornio y la fibra de corazón de dragón.</p>')}
-      <p>En la lección&nbsp;3 están <a href="#encantamientos-3-6">las propiedades de una varita</a> y <a href="#encantamientos-3-2">su relación con el mago</a>.</p>` },
+      <p>En la lección&nbsp;3 están <a href="#encantamientos-3-7">las propiedades de una varita</a> y <a href="#encantamientos-3-3">su relación con el mago</a>.</p>` },
     { t:'La separación de los dos mundos', h:`
       <p>Hace miles de años la magia se practicaba de forma abierta:</p>
       <div class="tres">
@@ -279,27 +279,31 @@ leccion('encantamientos', {
 
 leccion('encantamientos', {
   n:3, titulo:'Propiedades y movimientos de las varitas',
-  cierre:'tienda-varitas', adornos:['taller-varitas','caja-varita','arbol-varitas','libros-tres'],
+  cierre:'tienda-varitas', adornos:['taller-varitas','arbol-varitas','libros-tres'],
   temas:[
     { t:'¿Qué es una varita?', h:`
-      <div class="lado"><p>Es el instrumento con el que <strong>canalizamos y dirigimos</strong> la magia. La magia nace en nuestro interior y la varita la lleva hacia el objetivo.</p>${dib('varita-luz', 118, 'Una varita con la punta encendida')}</div>
+      <div class="lado"><p>Es el instrumento con el que la mayoría de brujas y magos <strong>concentran y canalizan</strong> su poder. La magia nace en nuestro interior y la varita la lleva hacia el objetivo.</p>${dib('varita-luz', 118, 'Una varita con la punta encendida')}</div>
       <ul>
         <li>No funciona sola: necesita a una persona con capacidad mágica que la dirija.</li>
         <li>No sustituye a la voluntad. Lanzar un hechizo sigue pidiendo <strong>esfuerzo físico y mental</strong>.</li>
         <li>No hay dos iguales: cada varita es irrepetible.</li>
       </ul>
       <p>El camino que recorre la energía hasta la punta está en la lección&nbsp;1: <a href="#encantamientos-1-3">La naturaleza de nuestra magia</a>.</p>` },
+    { t:'Magia sin varita', h:`
+      <div class="lado"><p>Hay personas muy experimentadas capaces de hacer magia sin varita. Cuesta mucho más: sin un instrumento que canalice la energía, el mago tiene que <strong>proyectar su poder directamente</strong>.</p>${dib('magia-sin-varita', 190, 'Una bruja mayor lanza magia con la mano abierta')}</div>
+      <p>Exige más esfuerzo y muchos años de práctica. Por eso en Hogwarts no se enseña hasta <strong>séptimo curso</strong>.</p>` },
     { t:'Una varita es semiconsciente', h:`
       <div class="lado"><p>Tiene una <strong>sensibilidad propia</strong>, pero depende de su mago. Siente más afinidad por unas personas que por otras y responde mejor a quien prefiere.</p>${dib('varita-elige', 150, 'Una mano levanta una varita rodeada de luz dorada')}</div>
+      <p class="ojo">Semiconsciente no quiere decir que esté viva ni que pueda actuar por sí misma.</p>
       <div class="dos">
         <div class="ficha"><h4>Lo que hace</h4><p>Elige, se acostumbra a su dueño y aprende de él.</p></div>
         <div class="ficha"><h4>Lo que no hace</h4><p>Lanzar hechizos sin nadie que la dirija.</p></div>
       </div>
-      <p>La relación va en los dos sentidos: <mark>el mago aprende de la varita y la varita aprende del mago</mark>.</p>` },
+      <p>La relación va en los dos sentidos: <mark>la varita aprende del mago y, a la vez, le enseña a utilizarla</mark>.</p>` },
     { t:'El principio de Ollivander', h:`
       <p class="ojo">La varita elige al mago.</p>
       <ul>
-        <li><strong>Afinidad.</strong> Rinde al máximo solo con su legítimo dueño.</li>
+        <li><strong>Afinidad.</strong> Rinde al máximo con su legítimo dueño. En manos de otro mago no suele funcionar igual de bien.</li>
         <li><strong>Unicidad.</strong> Cada varita es irrepetible.</li>
         <li><strong>Con el tiempo.</strong> La varita se acostumbra a su propietario y los hechizos salen con más facilidad.</li>
       </ul>
@@ -307,8 +311,8 @@ leccion('encantamientos', {
     { t:'El caso del fresno', h:`
       <div class="lado"><div><p>Es el ejemplo de clase para entender la lealtad de una varita. El fresno <strong>se aferra a un solo portador</strong> y puede no responder a nadie más.</p>
       <ul>
-        <li>Destaca en <strong>defensa</strong>.</li>
-        <li>Si se regala o se cede, <strong>pierde poder</strong>.</li>
+        <li>Destaca en los <strong>encantamientos defensivos</strong>.</li>
+        <li>No conviene regalarla ni cederla, porque <strong>pierde poder</strong>.</li>
       </ul></div>${dib('fresno', 170, 'Una varita clara sobre una rama de fresno con hojas y semillas')}</div>` },
     { t:'Las varitas ineficaces', h:`
       <p>Una varita pierde eficacia cuando <strong>no tiene buena conexión</strong> con quien la usa. Hay cuatro situaciones típicas:</p>
@@ -331,47 +335,51 @@ leccion('encantamientos', {
       </table>
       <p class="ojo">Las cuatro, junto con la conexión que tiene con su propietario, determinan cómo se comporta la varita.</p>` },
     { t:'La longitud', h:`
-      <p>Lo habitual es que mida entre <strong>23 y 36&nbsp;cm</strong>, es decir, entre 9 y 14 pulgadas.</p>
+      <p>La mayoría mide entre <strong>23 y 36&nbsp;cm</strong>, es decir, entre 9 y 14 pulgadas.</p>
       <div class="lado"><ul>
-        <li><strong>Las cortas</strong> se asocian al <strong>carácter</strong>: suelen elegir a alguien a quien le falta algo en su forma de ser.</li>
-        <li><strong>Las largas</strong> se asocian a rasgos <strong>físicos</strong> que llaman la atención, como la altura o el porte.</li>
+        <li><strong>Las cortas</strong> se asocian al <strong>carácter</strong>: suelen elegir a alguien con alguna carencia o particularidad en su forma de ser.</li>
+        <li><strong>Las largas</strong> se asocian a rasgos <strong>físicos</strong> poco habituales, como una estatura muy elevada o tener sangre de semigigante.</li>
       </ul>${dib('varitas-tamano', 180, 'Tres varitas de distinta longitud junto a una regla')}</div>
+      <figure>${dib('varitas-largas', 250, 'Un mago bajito con una varita corta y un semigigante con una muy larga')}</figure>
       <div class="ficha"><h4>Ojo con la altura</h4><p>La longitud puede guardar relación con las características físicas del mago, pero no depende solo de su altura.</p></div>` },
     { t:'La flexibilidad', h:`
       <div class="lado"><p>Refleja la <strong>capacidad de adaptarse al cambio</strong> que tienen la varita y su mago.</p>${dib('varita-flexible', 170, 'Dos manos doblan una varita con cuidado')}</div>
       <div class="dos">
-        <div class="ficha"><h4>Flexible</h4><p>Se adapta con facilidad a magia y situaciones nuevas.</p></div>
-        <div class="ficha"><h4>Rígida</h4><p>Es más firme y ofrece más resistencia al cambio.</p></div>
+        <div class="ficha"><h4>Flexible</h4><p>Se ajusta con facilidad a magia y circunstancias nuevas.</p></div>
+        <div class="ficha"><h4>Rígida</h4><p>Es firme e inflexible. Se resiste más al cambio.</p></div>
       </div>
-      <p class="ojo">Ninguna es superior a la otra.</p>` },
+      <p class="ojo">Ninguna es mejor que la otra. Solo refleja la personalidad de la varita y la afinidad con su dueño.</p>` },
     { t:'La madera', h:`
-      <p>Refleja la <strong>personalidad</strong> de su dueño. Cada tipo de madera tiene propiedades y afinidades diferentes.</p>
+      <p>Es una expresión de la <strong>personalidad</strong> del mago al que elige. Cada tipo de madera tiene propiedades y afinidades diferentes.</p>
+      <div class="ficha"><h4>Una creencia equivocada</h4><p>Se suele pensar que las varitas llevan varias maderas. Lo normal es que lleven <strong>una sola</strong>.</p></div>
       <div class="lado"><ul>
-        <li>Se usa <strong>una sola madera funcional</strong>, en un cuerpo de una sola pieza.</li>
-        <li>Una segunda madera puede servir de <strong>adorno</strong>.</li>
-        <li>Mezclar maderas en el cuerpo puede <strong>reducir la eficacia</strong>.</li>
-      </ul>${dib('mango-adorno', 160, 'Una varita de madera clara con el mango adornado en madera oscura')}</div>` },
+        <li>Mezclar maderas crea <strong>tensiones</strong> entre sus propiedades y reduce mucho la eficacia.</li>
+        <li>El mango sí puede llevar otra madera, pero solo de <strong>adorno</strong>.</li>
+      </ul>${dib('mango-adorno', 160, 'Una varita de madera clara con el mango adornado en madera oscura')}</div>
+      <p>Según las investigaciones de <strong>Garrick Ollivander</strong>, cada varita es única porque depende del árbol del que sale y de la criatura mágica que da su núcleo.</p>` },
     { t:'No vale cualquier árbol', h:`
-      <div class="lado"><p>Solo <strong>ciertos árboles</strong> tienen las propiedades mágicas que hacen falta. La mejor pista es un <strong>bowtruckle</strong>: donde vive uno, la madera es adecuada para fabricar varitas.</p>${dib('bowtruckle', 140, 'Un bowtruckle trepa por una rama con musgo')}</div>
+      <div class="lado"><p>Solo <strong>ciertos árboles</strong> tienen las propiedades mágicas que hacen falta, y se necesita experiencia para reconocerlos. Una buena pista es un <strong>bowtruckle</strong> entre las hojas, porque no viven en árboles corrientes.</p>${dib('bowtruckle', 140, 'Un bowtruckle trepa por una rama con musgo')}</div>
       <p>Hay más sobre ellos en Defensa: <a href="#defensa-2-12">Bowtruckles y varitas</a>.</p>` },
     { t:'El núcleo', h:`
-      <p>Es el material mágico del interior y procede de una criatura. Influye en el rendimiento, la potencia y el comportamiento de la varita. <strong>Garrick Ollivander</strong> utiliza sobre todo tres:</p>
+      <p>Es el material mágico del interior y siempre procede de una <strong>criatura mágica</strong>. Influye en el rendimiento, la potencia y el comportamiento de la varita. Hay muchos posibles, pero para <strong>Garrick Ollivander</strong> solo tres tienen la calidad necesaria:</p>
       ${con('pelo-unicornio', 84, '<p><strong>Pelo de unicornio.</strong> Constante y leal. Produce una magia estable y es el menos propenso a desviarse hacia las Artes Oscuras.</p>')}
       ${con('nervio-dragon', 84, '<p><strong>Fibra de corazón de dragón.</strong> Permite hechizos poderosos y aprende rápido los nuevos. A cambio, tiene un temperamento difícil y es propensa a los accidentes.</p>')}
       ${con('pluma-fenix', 84, '<p><strong>Pluma de fénix.</strong> La más versátil: sirve para hechizos muy variados. Es independiente, selectiva con su dueño y a veces impredecible.</p>')}` },
-    { t:'Un solo núcleo', h:`
-      <div class="lado"><p>Una varita lleva <strong>un núcleo como máximo</strong> y nunca se combinan. Dos núcleos pueden entrar en conflicto.</p>${dib('varita-dos-nucleos', 180, 'Una varita revienta con dos núcleos, uno rojo y otro azul')}</div>
-      ${aviso('Esa incompatibilidad puede reducir la eficacia de la varita e incluso provocar una <strong>explosión</strong>.')}
-      <p>El rendimiento tampoco depende solo del núcleo. También cuentan la madera y la relación con el dueño.</p>` },
     { t:'Núcleos que dan problemas', h:`
-      <p>El <strong>pelo de veela</strong>, la <strong>crin de kelpie</strong> y los <strong>bigotes de trol</strong> pueden dar problemas.</p>
-      <figure>${dib('nucleos-raros', 290, 'Tres platillos con pelo de veela, crin de kelpie y un bigote de trol')}</figure>` },
+      <p>El <strong>pelo de veela</strong>, la <strong>crin de kelpie</strong>, los <strong>bigotes de kneazle</strong> y los <strong>bigotes de trol</strong> pueden quedarse cortos de potencia o tener inconvenientes importantes.</p>
+      <figure>${dib('nucleos-raros', 270, 'Tres platillos con pelo de veela, crin de kelpie y un bigote de trol')}</figure>
+      <div class="lado"><div><p>Las varitas con pelo de veela, por ejemplo, son <strong>temperamentales e impredecibles</strong>.</p>
+      <p>Suelen aparecer cuando alguien <strong>hereda</strong> la varita de un familiar. Aun así, algunos fabricantes todavía usan núcleos alternativos.</p></div>${dib('varita-heredada', 180, 'Una varita antigua en una caja de recuerdos de familia')}</div>` },
+    { t:'Un solo núcleo', h:`
+      <div class="lado"><p>Una varita nunca debe tener <strong>más de un núcleo</strong>. Algunos fabricantes han probado a combinar dos para aumentar su poder, pero los núcleos entran en conflicto.</p>${dib('varita-dos-nucleos', 180, 'Una varita revienta con dos núcleos, uno rojo y otro azul')}</div>
+      ${aviso('Esa incompatibilidad puede reducir la eficacia de la varita e incluso provocar una <strong>explosión</strong>.')}
+      <p>El rendimiento tampoco depende solo del núcleo. También cuentan la madera, las demás características y la naturaleza del dueño.</p>` },
     { t:'Para qué sirve el movimiento', h:`
-      <p>El movimiento <strong>da forma a la magia</strong>. No basta con pronunciar la palabra: el gesto determina el <strong>efecto</strong>, la <strong>forma</strong> y el <strong>objetivo</strong> del hechizo.</p>
+      <p>El movimiento es uno de los componentes fundamentales. La mayoría de los hechizos con varita pide un gesto concreto, que <strong>da forma a la magia</strong>, determina su <strong>efecto</strong> o indica cuál es el <strong>objetivo</strong>.</p>
       <ul>
         <li>Cada hechizo tiene el suyo, y puede combinar varios.</li>
         <li>Hay que <strong>memorizarlos</strong> hasta que salgan de forma automática.</li>
-        <li>Al terminar, la punta de la varita debe <mark>señalar el objetivo</mark>.</li>
+        <li>Practicarlos mejora la <strong>precisión</strong> y evita accidentes mágicos.</li>
       </ul>` },
     { t:'Los seis movimientos', h:`
       <div class="tres">
@@ -387,14 +395,18 @@ leccion('encantamientos', {
         <tr><td>Giro</td><td>Un círculo con la punta de la varita</td></tr>
         <tr><td>Muñeca</td><td>Breve y preciso, casi sin mover el brazo</td></tr>
         <tr><td>Barrido</td><td>De un lado a otro, de forma fluida. En inglés, <em>swish</em></td></tr>
-        <tr><td>Golpe</td><td>Rápido y firme. Completa el lanzamiento</td></tr>
+        <tr><td>Golpe</td><td>Rápido y firme. Suele completar el lanzamiento. En inglés, <em>flick</em></td></tr>
         <tr><td>Estocada</td><td>Hacia delante, directa al objetivo</td></tr>
-        <tr><td>Ondulación</td><td>Un vaivén curvo que puede repetirse</td></tr>
+        <tr><td>Ondulación</td><td>Un vaivén de un lado a otro que puede repetirse varias veces</td></tr>
       </table>` },
+    { t:'Apuntar al objetivo', h:`
+      <p>En muchos hechizos, la punta de la varita tiene que terminar <mark>señalando el objetivo</mark>.</p>
+      <figure>${dib('apuntar', 250, 'Una varita termina su gesto señalando una pluma sobre un taburete')}</figure>
+      <p>Al principio cuesta. No basta con hacer bien el gesto delante de nosotros: también hay que acabar apuntando en la <strong>dirección correcta</strong>.</p>` },
     { t:'Mover bien la varita', h:`
       <div class="lado"><ul>
         <li>Hacer el gesto con <strong>precisión</strong>.</li>
-        <li>Apuntar bien al <strong>objetivo</strong>.</li>
+        <li>Terminar apuntando al <strong>objetivo</strong>.</li>
         <li>Con un movimiento incorrecto, el hechizo puede no funcionar como esperamos.</li>
       </ul>${dib('agarre', 116, 'Una mano que sujeta la varita')}</div>
       <div class="dos">
@@ -402,11 +414,8 @@ leccion('encantamientos', {
         <div class="ficha"><h4>Mientras aprendemos</h4><p>Movimientos completos, para no cometer errores.</p></div>
       </div>` },
     { t:'Menos gestos, más mente', h:`
-      <p>Con años de práctica se puede <strong>dar forma a la magia mentalmente</strong> y usar menos gestos.</p>
-      <ul>
-        <li><strong>Magia no verbal.</strong> Se aprende en cursos superiores y exige más maestría. Aporta <strong>fluidez</strong> y <strong>sorpresa</strong>.</li>
-        <li><strong>Magia sin varita.</strong> Requiere muchos años de práctica.</li>
-      </ul>` },
+      <p>Los magos con más experiencia llegan a <strong>dar forma a la magia mentalmente</strong>, sin depender tanto de los gestos. Requiere años de entrenamiento.</p>
+      <p>La <strong>magia no verbal</strong> también se aprende en cursos superiores y exige más maestría. A cambio aporta <strong>fluidez</strong> y <strong>sorpresa</strong>.</p>` },
     { t:'Los cinco elementos de un hechizo', h:`
       <p>Para lanzar bien un encantamiento hay que cuidar cinco cosas:</p>
       <ol>
@@ -417,6 +426,17 @@ leccion('encantamientos', {
         <li><strong>Punto fijo.</strong> Dirigir la varita a un objetivo concreto.</li>
       </ol>
       <div class="ficha"><h4>¿Cuatro componentes o cinco elementos?</h4><p>Las dos listas valen. Los <a href="#encantamientos-1-4">cuatro componentes</a> de la lección&nbsp;1 son invocación, movimiento, voluntad y concentración. Aquí la palabra y su pronunciación se cuentan por separado, y se añade hacia dónde se apunta.</p></div>` },
+    { t:'Las limitaciones de la magia', h:`
+      <p>Una de las mayores dificultades de la magia es la cantidad de <strong>detalles</strong> que hay que recordar. Según la complejidad del hechizo, son estos:</p>
+      <div class="lado"><ul>
+        <li>Las palabras exactas de la invocación.</li>
+        <li>La pronunciación correcta.</li>
+        <li>Los movimientos de la varita.</li>
+        <li>El objetivo.</li>
+        <li>Los pensamientos, las emociones y la intención.</li>
+        <li>La cantidad de poder mágico.</li>
+      </ul>${dib('estudiante-hechizos', 190, 'Un estudiante practica entre libros y notas que flotan')}</div>
+      <p class="ojo">Basta con descuidar uno para que el hechizo falle, sobre todo en la magia avanzada.</p>` },
     { t:'Qué puede estropear un hechizo', h:`
       <p>Un solo descuido puede hacer que falle, aunque sepamos la fórmula:</p>
       <ul>
@@ -428,7 +448,7 @@ leccion('encantamientos', {
       <figure>${dib('mente-emociones', 340, 'La misma bruja, tranquila a un lado y alterada al otro')}<figcaption>Las emociones inestables distorsionan la magia.</figcaption></figure>
       <p>Las causas y los remedios están en la lección&nbsp;2: <a href="#encantamientos-2-6">Por qué falla un hechizo</a>.</p>` },
     { t:'Cada oficio, sus hechizos', h:`
-      <p>No todos los magos desarrollan las mismas habilidades. La especialización depende de la práctica y del oficio, y cada uno da prioridad a unos hechizos:</p>
+      <p>Como hay tanto que recordar, la mayoría aprende los hechizos que <strong>más utiliza</strong>. Cada persona se especializa según sus necesidades y su oficio:</p>
       <div class="lado"><p><strong>El pocionista</strong> usa los hechizos de <strong>limpieza</strong> y los de <strong>convocación</strong>.</p>${dib('pocionista', 210, 'Una varita limpia un caldero mientras un frasco viene volando')}</div>
       <div class="lado inv"><p><strong>El sastre</strong> usa el encantamiento <strong>cortante</strong>.</p>${dib('sastre', 170, 'Una varita corta una tela roja con una línea de luz')}</div>
       <p>Quien repara cosas todos los días lanza Reparo mejor que quien apenas lo practica.</p>` },
@@ -438,17 +458,18 @@ leccion('encantamientos', {
       <figure>${dib('taza-reparo', 330, 'Una taza rota y la misma taza entera después de Reparo')}</figure>
       <ul>
         <li><strong>Inventora:</strong> Orabella Nuttley.</li>
-        <li><strong>Año:</strong> 1754.</li>
-        <li><strong>Para qué se usa:</strong> restaurar edificios, muebles y objetos de casa.</li>
+        <li><strong>Año:</strong> hacia 1754.</li>
+        <li><strong>Para qué se usa:</strong> restaurar edificios, muebles y objetos de casa. Viene muy bien para los pequeños accidentes.</li>
         <li><strong>Por qué es tan importante:</strong> es clave para proteger el <a href="#encantamientos-2-15">Estatuto del Secreto</a>.</li>
       </ul>` },
     { t:'Orabella Nuttley y el Coliseo', h:`
-      <div class="lado"><div><p><strong>Orabella Nuttley</strong> trabajaba en el Ministerio de Magia. Creó el encantamiento reparador en <strong>1754</strong>, y se dio a conocer en Roma.</p>
-      <p>Una carrera de escobas acabó en desastre y destrozó parte del <strong>Coliseo</strong>. Nuttley empezó a repararlo y enseñó el hechizo a sus ayudantes.</p></div>${dib('nuttley', 150, 'Orabella Nuttley dibuja una espiral de luz con su varita')}</div>
-      <figure>${dib('coliseo', 400, 'El Coliseo se reconstruye entre cintas de magia dorada')}<figcaption>Entre todos lo terminaron antes de que llegaran los muggles.</figcaption></figure>` },
+      <div class="lado"><p><strong>Orabella Nuttley</strong> trabajaba en el Ministerio de Magia. Creó el encantamiento reparador hacia <strong>1754</strong>, y se hizo famoso en Roma.</p>${dib('nuttley', 150, 'Orabella Nuttley dibuja una espiral de luz con su varita')}</div>
+      <div class="lado inv"><p>Después de un partido de quidditch, una multitud de <strong>aficionados rivales</strong> causó grandes destrozos en el <strong>Coliseo</strong>.</p>${dib('aficionados-rivales', 210, 'Dos grupos de aficionados al quidditch se enfrentan')}</div>
+      <p>Nuttley lo reparó con su hechizo, que enseñó también a sus ayudantes.</p>
+      <figure>${dib('coliseo', 400, 'El Coliseo se reconstruye entre cintas de magia dorada')}<figcaption>Cuando llegaron los muggles, ya estaba reparado.</figcaption></figure>` },
     { t:'Cómo se lanza Reparo', h:`
       <div class="lado"><ul>
-        <li><strong>Invocación:</strong> Reparo.</li>
+        <li><strong>Invocación:</strong> Reparo. Se pronuncia <span class="nb">re-PÁ-ro</span>.</li>
         <li><strong>Movimiento:</strong> espiral hacia dentro, apuntando al objeto hasta que termina la reparación.</li>
         <li><strong>Fuerza de voluntad:</strong> mínima.</li>
         <li><strong>Concentración:</strong> alta.</li>
@@ -459,16 +480,20 @@ leccion('encantamientos', {
         <li>Inspirar y preparar la ejecución.</li>
         <li>Imaginar el objeto <strong>antes de romperse</strong>.</li>
         <li>Continuar el movimiento de forma fluida, siempre hacia el objeto.</li>
-      </ol>
-      ${aviso('La imagen del objeto entero se mantiene de principio a fin. Si se pierde, el hechizo puede deshacerse.')}` },
+      </ol>` },
+    { t:'La imagen del objeto', h:`
+      <p>Para lanzar Reparo hay que imaginar el objeto <strong>en perfecto estado</strong>, tal como era. Así la magia sabe qué partes tiene que reparar y cómo deben quedar.</p>
+      <figure>${dib('imagina-objeto', 250, 'Una bruja imagina un jarrón entero mientras sus trozos se unen')}</figure>
+      ${aviso('La imagen se mantiene de principio a fin. Si se pierde la concentración, el hechizo puede deshacerse y hay que empezar de nuevo.')}` },
     { t:'Qué no puede hacer Reparo', h:`
-      <p class="ojo">Repara daños físicos. La magia que se ha perdido no vuelve.</p>
-      <div class="lado"><ul>
+      <p class="ojo">Repara daños físicos en objetos no mágicos. La magia que se ha perdido no vuelve.</p>
+      <ul>
         <li>No cura a los <strong>seres vivos</strong>.</li>
-        <li>No recupera los <strong>encantamientos</strong> que tenía el objeto.</li>
+        <li>No recupera los <strong>encantamientos</strong> que un objeto ha perdido, ni por daños ni por el paso del tiempo.</li>
         <li>No revierte la <strong>magia oscura severa</strong>, como el Fuego Maligno.</li>
-        <li>No reconstruye lo que ya no existe: una silla no vuelve de sus <strong>cenizas</strong>.</li>
-      </ul>${dib('silla-cenizas', 170, 'Una varita apunta sin éxito a un montón de cenizas')}</div>` },
+        <li>No reconstruye lo que ya no existe: una silla no vuelve de sus <strong>cenizas</strong>, ni una vela recupera la <strong>cera</strong> que se ha consumido.</li>
+      </ul>
+      <div class="fila">${dib('silla-cenizas', 170, 'Una varita apunta sin éxito a un montón de cenizas')}${dib('vela-consumida', 170, 'Una varita apunta sin éxito a una vela consumida')}</div>` },
     { t:'La escoba que ya no vuela', h:`
       <p>Una escoba voladora se parte en dos. Reparo une los trozos y la deja entera, pero <strong>no le devuelve el vuelo</strong>.</p>
       <figure>${dib('escoba-rota', 320, 'Una escoba partida y la misma escoba reparada, en el suelo')}</figure>
@@ -477,10 +502,10 @@ leccion('encantamientos', {
         <div class="ficha"><h4>Lo mágico</h4><p>La capacidad de volar. Reparo no la recupera.</p></div>
       </div>` },
     { t:'¿Y una varita rota?', h:`
-      <div class="lado"><p>Reparo puede unir la madera, pero solo se mantiene <strong>mientras dura el hechizo</strong>, y la magia que contenía no se restaura.</p>${dib('varita-partida', 130, 'Una varita partida en dos')}</div>
+      <div class="lado"><p>Reparo puede unir los trozos, pero solo <strong>mientras dura el hechizo</strong>. Cuando termina, la varita se vuelve a separar, y su magia no se restaura.</p>${dib('varita-partida', 130, 'Una varita partida en dos')}</div>
       <p>Se habla de una única excepción: la <strong>Varita de Saúco</strong>.</p>` },
     { t:'Reparaciones grandes', h:`
-      <p>Cuanto mayor es el objeto o más complicado el daño, más difícil es repararlo. Exige <strong>mucha energía</strong> y puede necesitar a <strong>varios magos</strong> a la vez.</p>
+      <p>Cuanto mayor es el objeto o más complicado el daño, más difícil es repararlo. Exige <strong>mucha energía</strong> y puede necesitar a <strong>varios magos</strong> a la vez. Arreglar las partes importantes de una estructura suele quedar para los cursos superiores.</p>
       <figure>${dib('reparacion-grupo', 400, 'Cuatro magos reconstruyen juntos un puente de piedra')}</figure>` },
     { t:'Oculus Reparo', h:`
       <div class="lado"><p>Es una variante del encantamiento reparador, específica para <strong>anteojos</strong>.</p>${dib('oculus', 180, 'Unas gafas redondas con un cristal que se recompone')}</div>` },
@@ -491,24 +516,27 @@ leccion('encantamientos', {
       <ul>
         <li>La varita elige al mago, y los dos aprenden.</li>
         <li>Cuatro propiedades: longitud, flexibilidad, madera y núcleo.</li>
-        <li>Un solo núcleo. Con dos, peligro de explosión.</li>
-        <li>Seis movimientos: giro, muñeca, barrido, golpe, estocada y ondulación.</li>
+        <li>Una sola madera y un solo núcleo. Con dos núcleos, peligro de explosión.</li>
+        <li>Seis movimientos: giro, muñeca, barrido, golpe, estocada y ondulación. Al final, siempre apuntar al objetivo.</li>
         <li>Reparo: espiral hacia dentro, voluntad mínima y concentración alta.</li>
-        <li>Orabella Nuttley, 1754. El Coliseo.</li>
+        <li>Orabella Nuttley, hacia 1754. El Coliseo.</li>
       </ul>` },
     { t:'Repaso', h:repaso([
-      ['¿Qué quiere decir que una varita es semiconsciente?', 'Que tiene sensibilidad propia y siente afinidad por unas personas más que por otras, pero necesita que alguien la dirija.'],
+      ['¿Qué quiere decir que una varita es semiconsciente?', 'Que tiene sensibilidad propia y siente afinidad por unas personas más que por otras, pero no está viva ni actúa sola.'],
+      ['¿Cuándo se enseña la magia sin varita en Hogwarts?', 'En séptimo curso, porque es mucho más difícil.'],
       ['¿Qué le pasa a una varita de fresno si se regala?', 'Pierde poder, porque se aferra a un solo portador.'],
       ['Di las cuatro propiedades de una varita.', 'Longitud, flexibilidad, madera y núcleo.'],
       ['¿Cuánto suele medir una varita?', 'Entre 23 y 36&nbsp;cm, es decir, entre 9 y 14 pulgadas.'],
       ['¿Qué refleja la flexibilidad?', 'La capacidad de la varita y de su mago para adaptarse al cambio.'],
+      ['¿Con cuántas maderas se hace una varita?', 'Normalmente con una. El mango puede llevar otra, solo de adorno.'],
       ['¿Qué criatura indica que un árbol sirve para fabricar varitas?', 'El bowtruckle.'],
-      ['¿Cuáles son los tres núcleos favoritos de Ollivander?', 'Pelo de unicornio, fibra de corazón de dragón y pluma de fénix.'],
+      ['¿Cuáles son los tres núcleos principales de Ollivander?', 'Pelo de unicornio, fibra de corazón de dragón y pluma de fénix.'],
       ['¿Qué pasa si una varita lleva dos núcleos?', 'Entran en conflicto: pierde eficacia y puede explotar.'],
       ['¿Cuáles son los seis movimientos?', 'Giro, muñeca, barrido, golpe, estocada y ondulación.'],
       ['¿Dónde tiene que acabar la punta de la varita?', 'Señalando el objetivo.'],
-      ['¿Quién inventó Reparo y cuándo?', 'Orabella Nuttley, en 1754.'],
+      ['¿Quién inventó Reparo y cuándo?', 'Orabella Nuttley, hacia 1754.'],
       ['¿Cómo se lanza Reparo?', 'Con una espiral hacia dentro, voluntad mínima y concentración alta.'],
+      ['¿Qué hay que imaginar al lanzar Reparo?', 'El objeto en perfecto estado, como era antes de romperse.'],
       ['¿Vuela una escoba reparada con Reparo?', 'No. Repara la parte física, pero no devuelve la magia perdida.']
     ]) }
   ] });
